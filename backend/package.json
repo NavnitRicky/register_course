@@ -1,0 +1,1 @@
+{"dependencies":{"cors":"^2.8.5","dotenv":"^17.2.1","express":"^5.1.0","razorpay":"^2.9.8"},"main":"src/server.js","name":"register-course-backend","scripts":{"dev":"node src/server.js","start":"node src/server.js"},"version":"0.1.0"}
