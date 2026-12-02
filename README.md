@@ -89,6 +89,37 @@ Registrations are stored in `backend/data/registrations.json` on the machine
 running the backend. That folder is gitignored, so real sign-ups are never
 pushed to GitHub.
 
+## Deploy on Vercel
+
+The repo is ready to deploy as one Vercel project: the frontend builds to a
+static site and the Express backend runs as a serverless function
+(`api/index.js`) at `/api/*`. `vercel.json` already sets the install command,
+build command, output directory and rewrites — you only need to import the
+repo and add the Razorpay keys.
+
+1. Go to https://vercel.com → **Add New → Project** → **Import** the
+   `NavnitRicky/register_course` repo from GitHub.
+2. Keep the defaults from `vercel.json` (install `npm run install:all`, build
+   `npm run build --workspace=frontend`, output `frontend/dist`).
+3. In **Environment Variables** add (use **Test** keys first):
+   - `RAZORPAY_KEY_ID` = `rzp_test_...`
+   - `RAZORPAY_KEY_SECRET` = your test key secret
+4. Click **Deploy**. Vercel gives you a live link like
+   `https://register-course.vercel.app` — the registration page, the REST API
+   and the Razorpay checkout all run on that one link.
+5. Test it on the live link: register, pay with test UPI `success@razorpay`,
+   and check the congratulations screen and `/admin`.
+6. When test payments work, swap the two variables to your **Live** keys
+   (Settings → Environment Variables → redeploy) to take real ₹29 payments.
+
+⚠️ **Important — registrations on Vercel are temporary for now.** Vercel's
+serverless functions have no permanent disk: registrations are written to a
+temporary folder and can disappear when Vercel restarts the function. The
+page, registration and payment all work live, but before sharing the link
+widely, move the data to a database (e.g. Supabase) so no registration is
+ever lost. Locally (your Mac) nothing changes — registrations keep saving to
+`backend/data/registrations.json` permanently.
+
 ## Notes
 
 - The page uses the organizer's poster image

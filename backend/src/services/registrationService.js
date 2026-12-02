@@ -1,12 +1,20 @@
 // Registrations store — plain JSON file, no database needed.
-// File lives at backend/data/registrations.json and is gitignored, so
-// real registrations stay on the machine running the backend and are
-// never pushed to GitHub.
+// Locally the file lives at backend/data/registrations.json and is
+// gitignored, so real registrations stay on the machine running the
+// backend and are never pushed to GitHub.
+// On Vercel the filesystem is read-only except /tmp, and /tmp does not
+// survive between function instances — so registrations saved on the
+// deployed site are TEMPORARY and can disappear. Before sharing the
+// live link widely, move this store to a database (e.g. Supabase).
 const fs = require('fs/promises');
 const path = require('path');
 const crypto = require('crypto');
+const os = require('os');
 
-const DATA_FILE = path.join(__dirname, '..', '..', 'data', 'registrations.json');
+const DATA_FILE =
+  process.env.VERCEL === '1'
+    ? path.join(os.tmpdir(), 'register_course_data', 'registrations.json')
+    : path.join(__dirname, '..', '..', 'data', 'registrations.json');
 
 const COURSES = {
   'ai-website-development-masterclass': {

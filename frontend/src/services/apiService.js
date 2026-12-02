@@ -1,4 +1,8 @@
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5002';
+// Same-origin on the deployed site (Vercel serves /api/* from the same
+// domain); localhost:5002 while developing locally. Override with
+// VITE_API_URL when the backend lives somewhere else.
+const API_URL =
+  import.meta.env.VITE_API_URL || (import.meta.env.DEV ? 'http://localhost:5002' : '');
 
 async function apiFetch(url, options) {
   let res;
