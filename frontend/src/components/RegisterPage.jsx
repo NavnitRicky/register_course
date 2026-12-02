@@ -171,45 +171,63 @@ export default function RegisterPage({ course }) {
 
             {registered ? (
               <div className="success" role="status">
-                <p className="success-title">✅ You&apos;re registered!</p>
-                <p>
-                  Thanks <b>{registered.name}</b> — your seat for {course.successNote} is booked.
-                </p>
-                <p className="success-details">
-                  Confirmation will come to {registered.email} and WhatsApp updates to{' '}
-                  {registered.whatsapp}.
-                </p>
-                {paymentState === 'paid' && (
-                  <p className="paid-box">
-                    💳 Payment successful — ₹{course.price} paid.
-                    {paymentId && (
-                      <>
-                        {' '}
-                        Payment ID: <span className="mono">{paymentId}</span>
-                      </>
+                {paymentState === 'paid' ? (
+                  <>
+                    <p className="success-title congrats-title">
+                      🎉 Congratulations! Your slot is booked!
+                    </p>
+                    <p>
+                      Thanks <b>{registered.name}</b> — your seat for{' '}
+                      {course.successNote} is confirmed.
+                    </p>
+                    <p className="paid-box">
+                      💳 Payment successful — ₹{course.price} paid.
+                      {paymentId && (
+                        <>
+                          {' '}
+                          Payment ID: <span className="mono">{paymentId}</span>
+                        </>
+                      )}
+                    </p>
+                    <p className="success-details">
+                      Confirmation will come to {registered.email} and WhatsApp updates to{' '}
+                      {registered.whatsapp}. Join the WhatsApp community for workshop updates.
+                    </p>
+                  </>
+                ) : (
+                  <>
+                    <p className="success-title">✅ You&apos;re registered!</p>
+                    <p>
+                      Thanks <b>{registered.name}</b> — your seat for {course.successNote}{' '}
+                      is booked.
+                    </p>
+                    <p className="success-details">
+                      Confirmation will come to {registered.email} and WhatsApp updates to{' '}
+                      {registered.whatsapp}.
+                    </p>
+                    {paymentState === 'opening' && (
+                      <p className="paid-box">Opening the secure payment checkout…</p>
                     )}
-                  </p>
-                )}
-                {paymentState === 'opening' && (
-                  <p className="paid-box">Opening the secure payment checkout…</p>
-                )}
-                {paymentState === 'cancelled' && (
-                  <div className="cancel-box">
-                    <p>Payment not completed — your seat is reserved but not confirmed.</p>
-                    <button
-                      type="button"
-                      className="register-button"
-                      onClick={() => startPayment(registered)}
-                    >
-                      Pay ₹{course.price} now
-                    </button>
-                  </div>
-                )}
-                {paymentState === 'unavailable' && (
-                  <p className="success-details">
-                    Payment checkout is not set up yet — the organizer will share the ₹
-                    {course.price} payment link on your WhatsApp.
-                  </p>
+                    {paymentState === 'cancelled' && (
+                      <div className="cancel-box">
+                        <p>Payment not completed — your seat is reserved but not confirmed.</p>
+                        {submitError && <p className="submit-error">{submitError}</p>}
+                        <button
+                          type="button"
+                          className="register-button"
+                          onClick={() => startPayment(registered)}
+                        >
+                          Pay ₹{course.price} now
+                        </button>
+                      </div>
+                    )}
+                    {paymentState === 'unavailable' && (
+                      <p className="success-details">
+                        Payment checkout is not set up yet — the organizer will share the ₹
+                        {course.price} payment link on your WhatsApp.
+                      </p>
+                    )}
+                  </>
                 )}
                 <button type="button" className="link-button" onClick={resetForm}>
                   Register another person

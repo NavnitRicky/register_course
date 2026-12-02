@@ -179,6 +179,7 @@ form input:focus { border-color: #2563eb; box-shadow: 0 0 0 3px rgba(37, 99, 235
   line-height: 1.6;
 }
 .success-title { margin: 0 0 8px; font-size: 18px; font-weight: 700; }
+.congrats-title { font-size: 24px; color: #15803d; }
 .success-details { color: #374151; }
 .paid-box {
   margin: 12px 0 0;
