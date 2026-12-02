@@ -107,6 +107,33 @@ calls the API directly. Registration itself stays public.
 Until the variable is set, `/admin` shows "Admin password is not
 configured on the server" and returns no data.
 
+## Store registrations in MongoDB
+
+By default registrations are saved to a JSON file (temporary on Vercel).
+To store them permanently, use a free MongoDB Atlas cluster:
+
+1. Go to https://cloud.mongodb.com → create a free account → **Build a
+   Database** → choose the free **M0** cluster → create it.
+2. **Database Access** → **Add New Database User** → set a username and
+   password (save the password — you will need it in the connection string).
+3. **Network Access** → **Add IP Address** → **Allow Access from Anywhere**
+   (`0.0.0.0/0`) — Vercel's servers have no fixed IP, so this is required.
+4. **Database** → your cluster → **Connect** → **Drivers** → copy the
+   connection string (`mongodb+srv://...`). Replace `<password>` in it with
+   the database user's password from step 2.
+5. **Live site:** in Vercel → your project → **Settings → Environment
+   Variables** → add `MONGODB_URI` = the connection string → **Redeploy**.
+6. **Locally:** add the same `MONGODB_URI=...` line to `backend/.env` and
+   restart the backend.
+
+How it works: when `MONGODB_URI` is set, registrations go to MongoDB
+(database `register_course`, collection `registrations`); one registration
+per email per course is enforced by a unique index. When it is not set,
+the backend falls back to the JSON file. If your Mac already has
+registrations in `backend/data/registrations.json`, copy them into MongoDB
+once with `MONGODB_URI='...' node backend/scripts/migrate-json-to-mongo.js`
+(it skips anything already stored, so running it twice is safe).
+
 ## Deploy on Vercel
 
 The repo deploys as one Vercel project with two services (see `vercel.json`):

@@ -1,15 +1,18 @@
-// Registrations store — plain JSON file, no database needed.
-// Locally the file lives at backend/data/registrations.json and is
-// gitignored, so real registrations stay on the machine running the
-// backend and are never pushed to GitHub.
-// On Vercel the filesystem is read-only except /tmp, and /tmp does not
-// survive between function instances — so registrations saved on the
-// deployed site are TEMPORARY and can disappear. Before sharing the
-// live link widely, move this store to a database (e.g. Supabase).
+// Registrations store — MongoDB when MONGODB_URI is set, JSON file otherwise.
+// MongoDB (e.g. a free MongoDB Atlas cluster) is the real store: data
+// survives on Vercel, where the filesystem is read-only except /tmp and
+// /tmp does not survive between function instances.
+// Without MONGODB_URI the store falls back to the JSON file, so local
+// development still works with no setup:
+//   locally  -> backend/data/registrations.json (gitignored)
+//   Vercel   -> /tmp/register_course_data/registrations.json (TEMPORARY)
+// The rest of the app only uses the functions exported below, so the
+// storage backend can change without touching the API routes.
 const fs = require('fs/promises');
 const path = require('path');
 const crypto = require('crypto');
 const os = require('os');
+const { isMongoConfigured, getRegistrationsCollection, toPublic } = require('../config/mongodb');
 
 const DATA_FILE =
   process.env.VERCEL === '1'
@@ -26,6 +29,7 @@ const COURSES = {
 };
 const DEFAULT_COURSE_ID = 'ai-website-development-masterclass';
 
+// ---- JSON file store (fallback when MongoDB is not configured) ----
 async function readAll() {
   try {
     const raw = await fs.readFile(DATA_FILE, 'utf8');
@@ -41,7 +45,7 @@ async function writeAll(registrations) {
   await fs.writeFile(DATA_FILE, JSON.stringify({ registrations }, null, 2), 'utf8');
 }
 
-// Shared validation for the REST API and any future caller.
+// ---- Shared validation for the REST API and any future caller ----
 // Returns an array of error messages (empty = valid).
 function validateRegistration({ name, email, whatsapp }) {
   const errors = [];
@@ -62,7 +66,18 @@ function normalizeWhatsapp(whatsapp) {
   return String(whatsapp).replace(/\D/g, '').replace(/^(91|0)/, '');
 }
 
+function duplicateError() {
+  const err = new Error('This email is already registered for this masterclass.');
+  err.status = 409;
+  return err;
+}
+
 async function listRegistrations() {
+  if (isMongoConfigured()) {
+    const collection = await getRegistrationsCollection();
+    const docs = await collection.find({}).sort({ createdAt: -1 }).toArray();
+    return docs.map(toPublic);
+  }
   const all = await readAll();
   return [...all].sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
 }
@@ -80,12 +95,6 @@ async function createRegistration({ name, email, whatsapp, courseId }) {
   }
   const cleanEmail = String(email).trim().toLowerCase();
   const cleanWhatsapp = normalizeWhatsapp(whatsapp);
-  const all = await readAll();
-  if (all.some((r) => r.email === cleanEmail && r.courseId === course.id)) {
-    const err = new Error('This email is already registered for this masterclass.');
-    err.status = 409;
-    throw err;
-  }
   const now = new Date().toISOString();
   const registration = {
     id: crypto.randomUUID ? crypto.randomUUID() : `reg-${Date.now()}`,
@@ -101,6 +110,28 @@ async function createRegistration({ name, email, whatsapp, courseId }) {
     paymentId: null,
     createdAt: now,
   };
+
+  if (isMongoConfigured()) {
+    const collection = await getRegistrationsCollection();
+    // App-level check first, so a duplicate is rejected with the friendly
+    // 409 even if the unique index has not been built yet; the index is
+    // the backstop for the race where two requests arrive at once.
+    const existing = await collection.findOne({ email: cleanEmail, courseId: course.id });
+    if (existing) throw duplicateError();
+    try {
+      await collection.insertOne(registration);
+    } catch (err) {
+      // 11000 = unique index hit (same email + course already stored).
+      if (err && err.code === 11000) throw duplicateError();
+      throw err;
+    }
+    return registration;
+  }
+
+  const all = await readAll();
+  if (all.some((r) => r.email === cleanEmail && r.courseId === course.id)) {
+    throw duplicateError();
+  }
   all.push(registration);
   await writeAll(all);
   return registration;
@@ -109,6 +140,21 @@ async function createRegistration({ name, email, whatsapp, courseId }) {
 // Mark a registration paid after Razorpay signature verification.
 // Returns the updated registration, or null when the id is unknown.
 async function updatePaymentStatus(id, paymentStatus, paymentId) {
+  if (isMongoConfigured()) {
+    const collection = await getRegistrationsCollection();
+    const result = await collection.findOneAndUpdate(
+      { id },
+      {
+        $set: {
+          paymentStatus,
+          paymentId: paymentId || null,
+          updatedAt: new Date().toISOString(),
+        },
+      },
+      { returnDocument: 'after' }
+    );
+    return result ? toPublic(result) : null;
+  }
   const all = await readAll();
   const registration = all.find((r) => r.id === id);
   if (!registration) return null;
