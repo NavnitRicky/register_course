@@ -89,6 +89,24 @@ Registrations are stored in `backend/data/registrations.json` on the machine
 running the backend. That folder is gitignored, so real sign-ups are never
 pushed to GitHub.
 
+## Admin password
+
+The `/admin` registrations page is password-protected. The password is the
+`ADMIN_PASSWORD` environment variable — the backend checks it on every
+`GET /api/registrations` request, so the data is locked even if someone
+calls the API directly. Registration itself stays public.
+
+1. Choose a password (any strong one — do not share it in chat).
+2. **Live site:** in Vercel → your project → **Settings → Environment
+   Variables** → add `ADMIN_PASSWORD` = your password → **Redeploy**.
+3. **Locally:** add `ADMIN_PASSWORD=your-password` to `backend/.env` and
+   restart the backend.
+4. Open `<your-live-link>/admin`, enter the password once — the tab
+   remembers it until you close it (Log out clears it).
+
+Until the variable is set, `/admin` shows "Admin password is not
+configured on the server" and returns no data.
+
 ## Deploy on Vercel
 
 The repo deploys as one Vercel project with two services (see `vercel.json`):

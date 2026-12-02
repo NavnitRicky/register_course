@@ -98,7 +98,8 @@ form label {
 
 form input[type="text"],
 form input[type="email"],
-form input[type="tel"] {
+form input[type="tel"],
+form input[type="password"] {
   width: 100%;
   padding: 12px 14px;
   font-size: 15px;

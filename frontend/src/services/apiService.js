@@ -42,9 +42,12 @@ export async function registerStudent({ name, email, whatsapp, courseId }) {
   return data.registration;
 }
 
-// GET /api/registrations — admin page list.
-export async function listRegistrations() {
-  const data = await apiFetch(`${API_URL}/api/registrations`);
+// GET /api/registrations — admin page list. Password-protected: the
+// backend checks the x-admin-password header (see requireAdmin).
+export async function listRegistrations(password) {
+  const data = await apiFetch(`${API_URL}/api/registrations`, {
+    headers: password ? { 'x-admin-password': password } : {},
+  });
   return data.registrations;
 }
 
