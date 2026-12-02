@@ -99,7 +99,7 @@ pushed to GitHub.
 - The horror poster on the page is a CSS recreation (dark horror theme, LIVE
   badge, title, feature chips) — no image was copied from the original page.
   The website masterclass uses the organizer's poster image
-  (`frontend/public/poster-website.jpg`).
+  (`frontend/src/data/posterWebsiteImage.js`, embedded as a data URI).
 - **Payment:** real ₹21 / ₹29 payments go through Razorpay Checkout (see above).
   Until Razorpay keys are added, the button saves the registration and the
   page says the creator will share the payment link on WhatsApp.
