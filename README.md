@@ -1,18 +1,23 @@
-# register_course — AI Horror Content Masterclass registration page
+# register_course — masterclass registration pages
 
-A course registration page with a working REST API behind it. The form on the
-page (Name, Email, WhatsApp Number) posts to the backend, which validates and
-saves the registration. Built to match the CreatorLabs-style masterclass
-checkout page: **The Complete AI Horror Content Masterclass** by Rohit Bamola,
-The Creator Hub — 06 December (Sunday), 03 PM, ₹21.
+Two course registration pages with one working REST API behind them. The form
+on each page (Name, Email, WhatsApp Number) posts to the backend, which
+validates and saves the registration.
+
+- **The Complete AI Horror Content Masterclass** by Rohit Bamola, The Creator
+  Hub — 06 December (Sunday), 03 PM, ₹21 — at `/`
+- **AI Website Development Masterclass** by Navneet Kumar — Build Professional
+  Websites Using AI, No Coding Required, 3 hours, live online, ₹29 — at
+  `/website`
 
 ## Structure
 
 ```
 register_course/
-├── frontend/   # React + Vite page (port 5174)
+├── frontend/   # React + Vite pages (port 5174)
 │   └── src/
-│       ├── components/RegisterPage.jsx   # the registration page
+│       ├── data/courses.js               # content for both courses
+│       ├── components/RegisterPage.jsx   # the registration page (one per course)
 │       ├── components/AdminPage.jsx      # /admin — list of saved registrations
 │       └── services/apiService.js        # REST calls (POST /api/register)
 ├── backend/    # Express REST API (port 5002)
@@ -34,24 +39,28 @@ npm run dev:backend
 npm run dev:frontend
 ```
 
-Open http://localhost:5174, fill the form, and click **Register Now at ₹21**.
-Open http://localhost:5174/admin to see the saved registrations.
+Open http://localhost:5174 (horror masterclass) or http://localhost:5174/website
+(website masterclass), fill the form, and click Register. Open
+http://localhost:5174/admin to see the saved registrations.
 
 ## REST API
 
 - `GET /api/health` — backend health check
-- `GET /api/course` — course details (title, price ₹21)
-- `POST /api/register` — body `{ name, email, whatsapp }` → `201 { registration }`
+- `GET /api/courses` — both courses (title, price)
+- `GET /api/course/:id` — one course, e.g. `ai-website-development-masterclass` (₹29)
+- `POST /api/register` — body `{ name, email, whatsapp, courseId }` → `201 { registration }`
   - Validates: name (min 2 chars), email format, 10-digit Indian WhatsApp number
-    (you may type it with or without +91). Same email twice → `409 already registered`.
+    (you may type it with or without +91). Same email twice for the *same*
+    course → `409 already registered`. One person can register for both courses.
 - `GET /api/registrations` — list all registrations, newest first
 
-## Razorpay payments (₹21)
+## Razorpay payments (₹21 horror / ₹29 website)
 
 The Register button saves the registration first, then opens the secure
-Razorpay Checkout (UPI, cards, netbanking). After payment, the backend verifies
-the Razorpay signature with the Key Secret before marking the registration paid
-— the frontend's word alone is never trusted.
+Razorpay Checkout (UPI, cards, netbanking) for that course's price. After
+payment, the backend verifies the Razorpay signature with the Key Secret
+before marking the registration paid — the frontend's word alone is never
+trusted.
 
 **Setup — use TEST keys first (no real money moves):**
 
@@ -87,9 +96,12 @@ pushed to GitHub.
 
 ## Notes
 
-- The poster on the page is a CSS recreation (dark horror theme, LIVE badge,
-  title, feature chips) — no image was copied from the original page.
-- **Payment:** real ₹21 payments go through Razorpay Checkout (see above).
+- Both posters on the pages are CSS recreations — the horror one (dark horror
+  theme, LIVE badge, title, feature chips) and the website one (purple theme,
+  title, Navneet Kumar, feature chips, ₹29 badge) — no image was copied from
+  the original pages. The website poster image the organizer sent was used
+  only as a reference for the content and is not embedded in the site.
+- **Payment:** real ₹21 / ₹29 payments go through Razorpay Checkout (see above).
   Until Razorpay keys are added, the button saves the registration and the
   page says the creator will share the payment link on WhatsApp.
 - The `/admin` page has no login — it is a local demo view. Do not publish it

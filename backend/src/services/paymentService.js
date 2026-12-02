@@ -13,7 +13,7 @@
 // take real payments.
 const crypto = require('crypto');
 const Razorpay = require('razorpay');
-const { COURSE } = require('./registrationService');
+const { COURSES } = require('./registrationService');
 
 const KEY_ID = process.env.RAZORPAY_KEY_ID;
 const KEY_SECRET = process.env.RAZORPAY_KEY_SECRET;
@@ -32,18 +32,19 @@ function requireRazorpay() {
 }
 
 // Create a Razorpay order for one registration. Amount is in paise
-// (₹21 = 2100 paise). Razorpay SDK errors (bad keys, no network)
-// are rethrown with a readable message instead of a bare 500.
+// (₹21 = 2100, ₹29 = 2900) — taken from the registration's own course.
 async function createOrder(registration) {
   const razorpay = requireRazorpay();
+  const course = COURSES[registration.courseId];
+  if (!course) throw new Error('Unknown course for this registration.');
   try {
     const order = await razorpay.orders.create({
-      amount: COURSE.price * 100,
-      currency: COURSE.currency,
+      amount: course.price * 100,
+      currency: course.currency,
       receipt: `reg_${registration.id.slice(0, 8)}_${Date.now()}`,
       notes: {
         registration_id: registration.id,
-        course: COURSE.id,
+        course: course.id,
         name: registration.name,
         email: registration.email,
       },

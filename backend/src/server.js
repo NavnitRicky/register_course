@@ -6,7 +6,7 @@ const express = require('express');
 const cors = require('cors');
 const registrationRoutes = require('./routes/registrationRoutes');
 const paymentRoutes = require('./routes/paymentRoutes');
-const { COURSE } = require('./services/registrationService');
+const { COURSES } = require('./services/registrationService');
 
 const app = express();
 const PORT = process.env.PORT || 5002;
@@ -18,7 +18,12 @@ app.get('/', (req, res) => res.send('register_course backend is running!'));
 app.get('/api/health', (req, res) =>
   res.json({ status: 'OK', message: 'Backend server is running', timestamp: new Date().toISOString() })
 );
-app.get('/api/course', (req, res) => res.json({ success: true, course: COURSE }));
+app.get('/api/courses', (req, res) => res.json({ success: true, courses: Object.values(COURSES) }));
+app.get('/api/course/:id', (req, res) => {
+  const course = COURSES[req.params.id];
+  if (!course) return res.status(404).json({ success: false, message: 'Course not found.' });
+  res.json({ success: true, course });
+});
 
 app.use('/api', registrationRoutes);
 app.use('/api', paymentRoutes);

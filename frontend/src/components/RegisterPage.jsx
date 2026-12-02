@@ -7,19 +7,6 @@ import {
   verifyPayment,
 } from '../services/apiService.js';
 
-const LEARN_ITEMS = [
-  'Learn how to create AI Horror Stories from scratch.',
-  'Generate cinematic Horror Images using AI.',
-  'Convert AI Images into engaging Horror Videos.',
-  'Create realistic AI Voiceovers for Horror content.',
-  'Edit complete Horror Videos using AI tools.',
-  'Publish faceless Horror content on YouTube & Instagram.',
-  'Discover multiple monetization methods for Horror content.',
-  'Learn the complete AI Horror content workflow.',
-  'Build a faceless Horror content channel without showing your face.',
-  'Perfect for beginners — No camera, no actors, no editing experience required.',
-];
-
 function isValidEmail(email) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
 }
@@ -29,7 +16,10 @@ function isValidWhatsapp(number) {
   return /^[6-9]\d{9}$/.test(digits);
 }
 
-export default function RegisterPage() {
+// One registration page for every masterclass — all content comes
+// from the course data (title, price, poster, learnings...), and the
+// form posts to the same REST API with the course id.
+export default function RegisterPage({ course }) {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [whatsapp, setWhatsapp] = useState('');
@@ -57,9 +47,10 @@ export default function RegisterPage() {
       document.body.appendChild(script);
     });
 
-  // After a registration is saved, open the ₹21 Razorpay checkout.
-  // If Razorpay is not configured on the backend, the registration
-  // still stands and the page falls back to the payment-link note.
+  // After a registration is saved, open the Razorpay checkout for the
+  // course price. If Razorpay is not configured on the backend, the
+  // registration still stands and the page falls back to the
+  // payment-link note.
   const startPayment = async (registration) => {
     try {
       setPaymentState('opening');
@@ -78,8 +69,8 @@ export default function RegisterPage() {
         key: keyId,
         amount: order.amount,
         currency: order.currency,
-        name: 'The Creator Hub',
-        description: 'The Complete AI Horror Content Masterclass',
+        name: course.organizer,
+        description: course.title,
         order_id: order.orderId,
         prefill: {
           name: registration.name,
@@ -99,7 +90,7 @@ export default function RegisterPage() {
             setPaymentId(response.razorpay_payment_id);
             setPaymentState('paid');
           } catch (err) {
-            setSubmitError(err.message || 'Payment verification failed. Contact support@thecreatorhub.team with your payment ID.');
+            setSubmitError(err.message || 'Payment verification failed. Contact the organizer with your payment ID.');
             setPaymentState('cancelled');
           }
         },
@@ -127,15 +118,29 @@ export default function RegisterPage() {
     setSubmitting(true);
     setSubmitError('');
     try {
-      const saved = await registerStudent({ name: name.trim(), email: email.trim(), whatsapp });
+      const saved = await registerStudent({
+        name: name.trim(),
+        email: email.trim(),
+        whatsapp,
+        courseId: course.id,
+      });
       setRegistered(saved);
-      // Registration saved — now take the ₹21 payment via Razorpay.
+      // Registration saved — now take the payment via Razorpay.
       await startPayment(saved);
     } catch (err) {
       setSubmitError(err.message || 'Registration failed. Please try again.');
     } finally {
       setSubmitting(false);
     }
+  };
+
+  const resetForm = () => {
+    setRegistered(null);
+    setPaymentState(null);
+    setPaymentId('');
+    setName('');
+    setEmail('');
+    setWhatsapp('');
   };
 
   return (
@@ -149,20 +154,18 @@ export default function RegisterPage() {
 
       <div className="card">
         <div className="grid">
-          {/* Left: title, mentor, registration form */}
+          {/* Left: title, organizer, registration form */}
           <section className="left">
-            <h1>THE COMPLETE AI HORROR CONTENT MASTERCLASS</h1>
+            <h1>{course.title}</h1>
             <p className="price-line">
-              Register Now @ ₹21 <span aria-hidden="true">🚀</span>
+              {course.tagline} <span aria-hidden="true">🚀</span>
             </p>
 
             <div className="mentor">
-              <div className="mentor-logo" aria-hidden="true">TCH</div>
+              <div className="mentor-logo" aria-hidden="true">{course.organizerInitials}</div>
               <div>
-                <p className="mentor-name">Rohit Bamola</p>
-                <p className="mentor-bio">
-                  AI Mentor | Founder of The Creator Hub | AI Tools Expert | Learn AI from Scratch
-                </p>
+                <p className="mentor-name">{course.organizer}</p>
+                <p className="mentor-bio">{course.organizerBio}</p>
               </div>
             </div>
 
@@ -170,8 +173,7 @@ export default function RegisterPage() {
               <div className="success" role="status">
                 <p className="success-title">✅ You&apos;re registered!</p>
                 <p>
-                  Thanks <b>{registered.name}</b> — your seat for the masterclass on{' '}
-                  <b>06 December (Sunday), 03 PM</b> is booked.
+                  Thanks <b>{registered.name}</b> — your seat for {course.successNote} is booked.
                 </p>
                 <p className="success-details">
                   Confirmation will come to {registered.email} and WhatsApp updates to{' '}
@@ -179,7 +181,7 @@ export default function RegisterPage() {
                 </p>
                 {paymentState === 'paid' && (
                   <p className="paid-box">
-                    💳 Payment successful — ₹21 paid.
+                    💳 Payment successful — ₹{course.price} paid.
                     {paymentId && (
                       <>
                         {' '}
@@ -199,35 +201,24 @@ export default function RegisterPage() {
                       className="register-button"
                       onClick={() => startPayment(registered)}
                     >
-                      Pay ₹21 now
+                      Pay ₹{course.price} now
                     </button>
                   </div>
                 )}
                 {paymentState === 'unavailable' && (
                   <p className="success-details">
-                    Payment checkout is not set up yet — the creator will share the ₹21 payment
-                    link on your WhatsApp.
+                    Payment checkout is not set up yet — the organizer will share the ₹
+                    {course.price} payment link on your WhatsApp.
                   </p>
                 )}
-                <button
-                  type="button"
-                  className="link-button"
-                  onClick={() => {
-                    setRegistered(null);
-                    setPaymentState(null);
-                    setPaymentId('');
-                    setName('');
-                    setEmail('');
-                    setWhatsapp('');
-                  }}
-                >
+                <button type="button" className="link-button" onClick={resetForm}>
                   Register another person
                 </button>
               </div>
             ) : (
               <form onSubmit={handleSubmit} noValidate>
                 <label htmlFor="name">
-                  Name <span className="required">*</span>
+                  {course.formLabels.name} <span className="required">*</span>
                 </label>
                 <input
                   id="name"
@@ -235,12 +226,11 @@ export default function RegisterPage() {
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   autoComplete="name"
-                  placeholder=""
                 />
                 {errors.name && <p className="field-error">{errors.name}</p>}
 
                 <label htmlFor="email">
-                  Email <span className="required">*</span>
+                  {course.formLabels.email} <span className="required">*</span>
                 </label>
                 <input
                   id="email"
@@ -248,12 +238,11 @@ export default function RegisterPage() {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   autoComplete="email"
-                  placeholder=""
                 />
                 {errors.email && <p className="field-error">{errors.email}</p>}
 
                 <label htmlFor="whatsapp">
-                  Whatsapp Number <span className="required">*</span>
+                  {course.formLabels.whatsapp} <span className="required">*</span>
                 </label>
                 <div className="phone-input">
                   <span className="phone-prefix" aria-hidden="true">🇮🇳 +91</span>
@@ -274,7 +263,7 @@ export default function RegisterPage() {
                 {submitError && <p className="submit-error">{submitError}</p>}
 
                 <button type="submit" className="register-button" disabled={submitting}>
-                  {submitting ? 'Registering…' : 'Register Now at ₹21'}
+                  {submitting ? 'Registering…' : course.buttonText}
                 </button>
                 <p className="pay-icons" aria-label="Accepted payment methods">
                   <span>UPI</span>
@@ -284,70 +273,128 @@ export default function RegisterPage() {
                   <span>NetBanking</span>
                 </p>
                 <p className="pay-note">
-                  You will be taken to the secure Razorpay checkout to pay ₹21 (UPI, cards,
-                  netbanking). Your registration is saved first, then the payment opens.
+                  Secure payment through Razorpay. You will be taken to the secure Razorpay
+                  checkout to pay ₹{course.price} (UPI, cards, netbanking). Your registration is
+                  saved first, then the payment opens.
                 </p>
               </form>
             )}
           </section>
 
-          {/* Right: poster, timings, learnings, contact */}
+          {/* Right: poster, details, learnings, why join, process, CTA */}
           <section className="right">
-            <div className="poster" role="img" aria-label="The Complete AI Horror Content Masterclass poster">
+            {/* Poster — a CSS recreation from the course data, no image used. */}
+            <div
+              className={`poster poster-${course.poster.theme}`}
+              role="img"
+              aria-label={`${course.title} poster`}
+            >
               <p className="poster-live">
-                <span className="live-dot">● LIVE</span> MASTERCLASS
+                <span className="live-dot">{course.poster.live}</span> {course.poster.badge}
               </p>
               <p className="poster-title">
-                THE COMPLETE
-                <br />
-                <span className="poster-red">AI HORROR</span>
-                <br />
-                CONTENT
-                <br />
-                MASTERCLASS
+                {course.poster.titleLines.map((line, i) => (
+                  <span key={line}>
+                    {i === course.poster.highlightLine ? (
+                      <span className="poster-red">{line}</span>
+                    ) : (
+                      line
+                    )}
+                    {i < course.poster.titleLines.length - 1 && <br />}
+                  </span>
+                ))}
               </p>
-              <p className="poster-sub">Create AI Horror Videos &amp; Build a Faceless Income Stream</p>
+              <p className="poster-sub">{course.poster.sub}</p>
               <p className="poster-with">
-                WITH <b>ROHIT BAMOLA</b>
-                <span>Founder of The Creator Hub</span>
+                WITH <b>{course.poster.withName}</b>
+                <span>{course.poster.withRole}</span>
               </p>
               <div className="poster-chips">
-                <span>👻 AI Horror Stories</span>
-                <span>🖼️ AI Image Generation</span>
-                <span>🎬 AI Video Creation</span>
-                <span>💰 Monetization Methods</span>
+                {course.poster.chips.map((chip) => (
+                  <span key={chip}>{chip}</span>
+                ))}
               </div>
               <div className="poster-foot">
-                <span>🔴 LIVE ON ZOOM</span>
-                <span>LIMITED SEATS</span>
-                <span className="poster-cta">REGISTER NOW AT ₹21 ONLY</span>
+                {course.poster.foot.map((item) => (
+                  <span key={item}>{item}</span>
+                ))}
+                <span className="poster-cta">{course.poster.cta}</span>
               </div>
             </div>
 
-            <h2>Masterclass Timings:</h2>
-            <p className="timing">📅 06 December(Sunday)</p>
-            <p className="timing">🕐 03 PM</p>
+            {course.details.map((section) => (
+              <div key={section.label}>
+                <h2>{section.label}</h2>
+                {section.lines.map((line) => (
+                  <p key={line} className="timing">{line}</p>
+                ))}
+              </div>
+            ))}
 
-            <h2>What you&apos;ll Learn in this Masterclass?</h2>
+            <h2>{course.learnHeading}</h2>
             <ul className="learn-list">
-              {LEARN_ITEMS.map((item) => (
+              {course.learnItems.map((item) => (
                 <li key={item}>✅ {item}</li>
               ))}
             </ul>
 
-            <h2>Contact Creator</h2>
-            <p className="contact">✉️ support@thecreatorhub.team</p>
-            <p className="contact">📞 7341183860</p>
+            {course.whyJoin && (
+              <>
+                <h2>{course.whyJoin.heading}</h2>
+                <ul className="learn-list">
+                  {course.whyJoin.items.map((item) => (
+                    <li key={item}>✅ {item}</li>
+                  ))}
+                </ul>
+              </>
+            )}
 
-            <p className="policies">
-              <span>Terms &amp; Conditions</span>
-              <span>Privacy Policy</span>
-              <span>Refund Policy</span>
-            </p>
-            <p className="footer-note">© The Creator Hub</p>
+            {course.processSteps && (
+              <>
+                <h2>{course.processSteps.heading}</h2>
+                <ol className="process-list">
+                  {course.processSteps.items.map((item) => (
+                    <li key={item}>{item}</li>
+                  ))}
+                </ol>
+              </>
+            )}
+
+            {course.finalCta && (
+              <div className="final-cta">
+                <h2>{course.finalCta.heading}</h2>
+                <p>{course.finalCta.text}</p>
+                <p className="final-price">{course.finalCta.priceLine}</p>
+                <button
+                  type="button"
+                  className="register-button"
+                  onClick={() => document.querySelector('.left form button[type="submit"]')?.scrollIntoView({ behavior: 'smooth', block: 'center' })}
+                >
+                  {course.finalCta.buttonText}
+                </button>
+              </div>
+            )}
+
+            {course.contact && (
+              <>
+                <h2>Contact Creator</h2>
+                <p className="contact">✉️ {course.contact.email}</p>
+                <p className="contact">📞 {course.contact.phone}</p>
+                <p className="policies">
+                  <span>Terms &amp; Conditions</span>
+                  <span>Privacy Policy</span>
+                  <span>Refund Policy</span>
+                </p>
+                <p className="footer-note">© The Creator Hub</p>
+              </>
+            )}
           </section>
         </div>
       </div>
+
+      <p className="course-switch">
+        <a href={course.otherCourse.path}>{course.otherCourse.label}</a>
+      </p>
     </main>
   );
 }

@@ -29,11 +29,11 @@ export async function checkBackendHealth() {
 }
 
 // POST /api/register — the registration form calls this REST endpoint.
-export async function registerStudent({ name, email, whatsapp }) {
+export async function registerStudent({ name, email, whatsapp, courseId }) {
   const data = await apiFetch(`${API_URL}/api/register`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ name, email, whatsapp }),
+    body: JSON.stringify({ name, email, whatsapp, courseId }),
   });
   return data.registration;
 }

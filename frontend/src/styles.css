@@ -305,3 +305,24 @@ form input:focus { border-color: #2563eb; box-shadow: 0 0 0 3px rgba(37, 99, 235
   .left h1 { font-size: 22px; }
   .poster-title { font-size: 26px; }
 }
+
+/* Website masterclass poster theme (purple, from the reference poster) */
+.poster-website { background: linear-gradient(160deg, #1e1b4b 0%, #4c1d95 55%, #6d28d9 100%); border-color: #7c3aed; }
+.poster-website .poster-red { color: #fde047; }
+.poster-website .poster-cta { background: #dc2626; }
+.poster-website .poster-chips span { border-color: #a78bfa; background: rgba(76, 29, 149, 0.55); }
+
+/* Numbered registration-process steps */
+.process-list { margin: 0; padding-left: 22px; }
+.process-list li { margin: 8px 0; font-size: 15px; line-height: 1.55; color: #1f2937; }
+
+/* Final call-to-action box (website masterclass) */
+.final-cta { margin-top: 28px; padding: 20px; border-radius: 12px; background: linear-gradient(135deg, #1e1b4b, #4c1d95); color: #fff; text-align: center; }
+.final-cta h2 { margin: 0 0 8px; color: #fde047; font-size: 20px; }
+.final-cta p { margin: 8px 0; color: #e0e7ff; font-size: 15px; }
+.final-cta .final-price { font-size: 32px; font-weight: 900; color: #fff; margin: 12px 0; }
+.final-cta .register-button { margin-top: 6px; }
+
+/* Link to the other masterclass, under the card */
+.course-switch { max-width: 1080px; margin: 14px auto 0; text-align: center; font-size: 15px; }
+.course-switch a { color: #1d4ed8; }

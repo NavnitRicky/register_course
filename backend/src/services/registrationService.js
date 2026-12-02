@@ -8,12 +8,21 @@ const crypto = require('crypto');
 
 const DATA_FILE = path.join(__dirname, '..', '..', 'data', 'registrations.json');
 
-const COURSE = {
-  id: 'ai-horror-content-masterclass',
-  title: 'The Complete AI Horror Content Masterclass',
-  price: 21,
-  currency: 'INR',
+const COURSES = {
+  'ai-horror-content-masterclass': {
+    id: 'ai-horror-content-masterclass',
+    title: 'The Complete AI Horror Content Masterclass',
+    price: 21,
+    currency: 'INR',
+  },
+  'ai-website-development-masterclass': {
+    id: 'ai-website-development-masterclass',
+    title: 'AI Website Development Masterclass',
+    price: 29,
+    currency: 'INR',
+  },
 };
+const DEFAULT_COURSE_ID = 'ai-horror-content-masterclass';
 
 async function readAll() {
   try {
@@ -56,8 +65,12 @@ async function listRegistrations() {
   return [...all].sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
 }
 
-async function createRegistration({ name, email, whatsapp }) {
+async function createRegistration({ name, email, whatsapp, courseId }) {
   const errors = validateRegistration({ name, email, whatsapp });
+  const course = COURSES[courseId] || COURSES[DEFAULT_COURSE_ID];
+  if (courseId && !COURSES[courseId]) {
+    errors.push('Unknown course.');
+  }
   if (errors.length) {
     const err = new Error(errors.join(' '));
     err.status = 400;
@@ -66,21 +79,21 @@ async function createRegistration({ name, email, whatsapp }) {
   const cleanEmail = String(email).trim().toLowerCase();
   const cleanWhatsapp = normalizeWhatsapp(whatsapp);
   const all = await readAll();
-  if (all.some((r) => r.email === cleanEmail)) {
-    const err = new Error('This email is already registered for the masterclass.');
+  if (all.some((r) => r.email === cleanEmail && r.courseId === course.id)) {
+    const err = new Error('This email is already registered for this masterclass.');
     err.status = 409;
     throw err;
   }
   const now = new Date().toISOString();
   const registration = {
     id: crypto.randomUUID ? crypto.randomUUID() : `reg-${Date.now()}`,
-    courseId: COURSE.id,
-    courseTitle: COURSE.title,
+    courseId: course.id,
+    courseTitle: course.title,
     name: String(name).trim(),
     email: cleanEmail,
     whatsapp: `+91${cleanWhatsapp}`,
-    amount: COURSE.price,
-    currency: COURSE.currency,
+    amount: course.price,
+    currency: course.currency,
     status: 'registered',
     paymentStatus: 'pending',
     paymentId: null,
@@ -104,4 +117,4 @@ async function updatePaymentStatus(id, paymentStatus, paymentId) {
   return registration;
 }
 
-module.exports = { COURSE, validateRegistration, listRegistrations, createRegistration, updatePaymentStatus };
+module.exports = { COURSES, DEFAULT_COURSE_ID, validateRegistration, listRegistrations, createRegistration, updatePaymentStatus };

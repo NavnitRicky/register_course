@@ -33,6 +33,7 @@ export default function AdminPage() {
             <thead>
               <tr>
                 <th>Name</th>
+                <th>Course</th>
                 <th>Email</th>
                 <th>WhatsApp</th>
                 <th>Payment</th>
@@ -43,6 +44,7 @@ export default function AdminPage() {
               {registrations.map((r) => (
                 <tr key={r.id}>
                   <td>{r.name}</td>
+                  <td>{r.courseTitle || r.courseId}</td>
                   <td>{r.email}</td>
                   <td>{r.whatsapp}</td>
                   <td>{r.paymentStatus === 'paid' ? `✅ Paid${r.paymentId ? ` (${r.paymentId})` : ''}` : 'Pending'}</td>
