@@ -91,20 +91,21 @@ pushed to GitHub.
 
 ## Deploy on Vercel
 
-The repo is ready to deploy as one Vercel project: the frontend builds to a
-static site and the Express backend runs as a serverless function
-(`api/index.js`) at `/api/*`. `vercel.json` already sets the install command,
-build command, output directory and rewrites — you only need to import the
-repo and add the Razorpay keys.
+The repo deploys as one Vercel project with two services (see `vercel.json`):
+`backend` (Express, root `backend/`, internal — only reachable through the
+`/api/*` rewrite) and `frontend` (Vite, root `frontend/`, public — serves the
+whole site). The browser calls the API same-origin at `/api/*`, so no
+service-to-service binding is needed.
 
 1. Go to https://vercel.com → **Add New → Project** → **Import** the
    `NavnitRicky/register_course` repo from GitHub.
-2. Keep the defaults from `vercel.json` (install `npm run install:all`, build
-   `npm run build --workspace=frontend`, output `frontend/dist`).
+2. Choose **Import multi-service project** — the services come from
+   `vercel.json`, nothing to type.
 3. In **Environment Variables** add (use **Test** keys first):
    - `RAZORPAY_KEY_ID` = `rzp_test_...`
    - `RAZORPAY_KEY_SECRET` = your test key secret
-4. Click **Deploy**. Vercel gives you a live link like
+   (Variables are shared by both services; only the backend reads them.)
+4. Click **Deploy**. Vercel gives you one live link like
    `https://register-course.vercel.app` — the registration page, the REST API
    and the Razorpay checkout all run on that one link.
 5. Test it on the live link: register, pay with test UPI `success@razorpay`,
