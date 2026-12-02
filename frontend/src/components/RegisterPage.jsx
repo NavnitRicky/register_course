@@ -392,9 +392,11 @@ export default function RegisterPage({ course }) {
         </div>
       </div>
 
-      <p className="course-switch">
-        <a href={course.otherCourse.path}>{course.otherCourse.label}</a>
-      </p>
+      {course.otherCourse && (
+        <p className="course-switch">
+          <a href={course.otherCourse.path}>{course.otherCourse.label}</a>
+        </p>
+      )}
     </main>
   );
 }

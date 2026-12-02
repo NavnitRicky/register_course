@@ -128,9 +128,5 @@ export const COURSES = {
     },
     contact: null,
     successNote: 'the live online masterclass (3 hours, beginner friendly)',
-    otherCourse: {
-      path: '/',
-      label: 'Also running: The Complete AI Horror Content Masterclass — ₹21 →',
-    },
   },
 };
