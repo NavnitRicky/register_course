@@ -11,7 +11,7 @@ function getKey(req, res) {
 }
 
 // POST /api/payment/order — body { registrationId }.
-// Creates the ₹21 Razorpay order for that registration.
+// Creates the ₹29 Razorpay order for that registration.
 async function createPaymentOrder(req, res, next) {
   try {
     const { registrationId } = req.body || {};

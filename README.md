@@ -1,23 +1,21 @@
-# register_course — masterclass registration pages
+# register_course — AI Website Development Masterclass registration page
 
-Two course registration pages with one working REST API behind them. The form
-on each page (Name, Email, WhatsApp Number) posts to the backend, which
+A course registration page with a working REST API behind it. The form on the
+page (Full Name, Email Address, WhatsApp Number) posts to the backend, which
 validates and saves the registration.
 
-- **The Complete AI Horror Content Masterclass** by Rohit Bamola, The Creator
-  Hub — 06 December (Sunday), 03 PM, ₹21 — at `/`
-- **AI Website Development Masterclass** by Navneet Kumar — Build Professional
-  Websites Using AI, No Coding Required, 3 hours, live online, ₹29 — at
-  `/website`
+**AI Website Development Masterclass** by Navneet Kumar — Build Professional
+Websites Using AI, No Coding Required, 3 hours, live online, ₹29.
 
 ## Structure
 
 ```
 register_course/
-├── frontend/   # React + Vite pages (port 5174)
+├── frontend/   # React + Vite page (port 5174)
 │   └── src/
-│       ├── data/courses.js               # content for both courses
-│       ├── components/RegisterPage.jsx   # the registration page (one per course)
+│       ├── data/courses.js               # course content
+│       ├── data/posterWebsiteImage.js    # poster image (data URI)
+│       ├── components/RegisterPage.jsx   # the registration page
 │       ├── components/AdminPage.jsx      # /admin — list of saved registrations
 │       └── services/apiService.js        # REST calls (POST /api/register)
 ├── backend/    # Express REST API (port 5002)
@@ -39,28 +37,25 @@ npm run dev:backend
 npm run dev:frontend
 ```
 
-Open http://localhost:5174 (horror masterclass) or http://localhost:5174/website
-(website masterclass), fill the form, and click Register. Open
-http://localhost:5174/admin to see the saved registrations.
+Open http://localhost:5174, fill the form, and click **REGISTER NOW AT ₹29**.
+Open http://localhost:5174/admin to see the saved registrations.
 
 ## REST API
 
 - `GET /api/health` — backend health check
-- `GET /api/courses` — both courses (title, price)
+- `GET /api/courses` — the course (title, price ₹29)
 - `GET /api/course/:id` — one course, e.g. `ai-website-development-masterclass` (₹29)
 - `POST /api/register` — body `{ name, email, whatsapp, courseId }` → `201 { registration }`
   - Validates: name (min 2 chars), email format, 10-digit Indian WhatsApp number
-    (you may type it with or without +91). Same email twice for the *same*
-    course → `409 already registered`. One person can register for both courses.
+    (you may type it with or without +91). Same email twice → `409 already registered`.
 - `GET /api/registrations` — list all registrations, newest first
 
-## Razorpay payments (₹21 horror / ₹29 website)
+## Razorpay payments (₹29)
 
 The Register button saves the registration first, then opens the secure
-Razorpay Checkout (UPI, cards, netbanking) for that course's price. After
-payment, the backend verifies the Razorpay signature with the Key Secret
-before marking the registration paid — the frontend's word alone is never
-trusted.
+Razorpay Checkout (UPI, cards, netbanking) for ₹29. After payment, the
+backend verifies the Razorpay signature with the Key Secret before marking
+the registration paid — the frontend's word alone is never trusted.
 
 **Setup — use TEST keys first (no real money moves):**
 
@@ -79,7 +74,7 @@ trusted.
    (`success@razorpay`) or test card `4111 1111 1111 1111`, and check that the
    page shows "Payment successful" and `/admin` shows ✅ Paid.
 7. Only when that works, generate **Live** keys the same way and swap them in
-   `backend/.env` to take real ₹21 payments.
+   `backend/.env` to take real ₹29 payments.
 
 If Razorpay is not configured, the page still works: registration saves and
 the page says the creator will share the payment link on WhatsApp.
@@ -96,11 +91,10 @@ pushed to GitHub.
 
 ## Notes
 
-- The horror poster on the page is a CSS recreation (dark horror theme, LIVE
-  badge, title, feature chips) — no image was copied from the original page.
-  The website masterclass uses the organizer's poster image
-  (`frontend/src/data/posterWebsiteImage.js`, embedded as a data URI).
-- **Payment:** real ₹21 / ₹29 payments go through Razorpay Checkout (see above).
+- The page uses the organizer's poster image
+  (`frontend/src/data/posterWebsiteImage.js`, embedded as a data URI — the
+  GitHub push tool only accepts text files, so the JPEG is embedded).
+- **Payment:** real ₹29 payments go through Razorpay Checkout (see above).
   Until Razorpay keys are added, the button saves the registration and the
   page says the creator will share the payment link on WhatsApp.
 - The `/admin` page has no login — it is a local demo view. Do not publish it

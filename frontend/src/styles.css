@@ -205,75 +205,6 @@ form input:focus { border-color: #2563eb; box-shadow: 0 0 0 3px rgba(37, 99, 235
   text-decoration: underline;
 }
 
-/* Poster — CSS recreation of the masterclass poster (no copied image). */
-.poster {
-  background: linear-gradient(160deg, #0b0b14 0%, #1a0b0b 55%, #2b0a0a 100%);
-  color: #fff;
-  border-radius: 12px;
-  padding: 22px 20px 16px;
-  position: relative;
-  overflow: hidden;
-}
-.poster::after {
-  content: '';
-  position: absolute;
-  top: -40px;
-  right: -30px;
-  width: 150px;
-  height: 150px;
-  border-radius: 50%;
-  background: radial-gradient(circle, rgba(229, 231, 235, 0.35), transparent 70%);
-}
-.poster-live { margin: 0; font-size: 12px; letter-spacing: 0.14em; font-weight: 700; }
-.live-dot {
-  background: #dc2626;
-  border-radius: 4px;
-  padding: 3px 7px;
-  margin-right: 6px;
-}
-.poster-title {
-  margin: 16px 0 0;
-  font-size: 30px;
-  line-height: 1.08;
-  font-weight: 900;
-  letter-spacing: 0.01em;
-}
-.poster-red { color: #ef4444; }
-.poster-sub { margin: 12px 0 0; font-size: 14px; line-height: 1.5; color: #e5e7eb; }
-.poster-with { margin: 14px 0 0; font-size: 13px; letter-spacing: 0.08em; }
-.poster-with b { color: #ef4444; font-size: 17px; letter-spacing: 0.02em; }
-.poster-with span { display: block; margin-top: 2px; color: #d1d5db; letter-spacing: 0; }
-.poster-chips {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
-  margin-top: 16px;
-}
-.poster-chips span {
-  padding: 8px 6px;
-  border: 1px solid rgba(255, 255, 255, 0.25);
-  border-radius: 8px;
-  font-size: 11px;
-  font-weight: 700;
-  text-align: center;
-  background: rgba(255, 255, 255, 0.06);
-}
-.poster-foot {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  align-items: center;
-  margin-top: 16px;
-  font-size: 11px;
-  font-weight: 700;
-}
-.poster-cta {
-  background: #dc2626;
-  color: #fff;
-  border-radius: 6px;
-  padding: 6px 10px;
-}
-
 .right h2 { margin: 26px 0 10px; font-size: 18px; }
 .timing { margin: 6px 0; font-size: 15px; color: #374151; }
 .learn-list { margin: 0; padding: 0; list-style: none; }
@@ -303,17 +234,10 @@ form input:focus { border-color: #2563eb; box-shadow: 0 0 0 3px rgba(37, 99, 235
   .right { border-left: none; border-top: 1px solid #e5e7eb; }
   .left, .right { padding: 24px 20px; }
   .left h1 { font-size: 22px; }
-  .poster-title { font-size: 26px; }
 }
 
-/* Website masterclass poster image (organizer's poster) */
+/* Masterclass poster image (organizer's poster) */
 .poster-image { display: block; width: 100%; height: auto; border-radius: 12px; margin-bottom: 20px; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18); }
-
-/* Website masterclass poster theme (purple, from the reference poster) */
-.poster-website { background: linear-gradient(160deg, #1e1b4b 0%, #4c1d95 55%, #6d28d9 100%); border-color: #7c3aed; }
-.poster-website .poster-red { color: #fde047; }
-.poster-website .poster-cta { background: #dc2626; }
-.poster-website .poster-chips span { border-color: #a78bfa; background: rgba(76, 29, 149, 0.55); }
 
 /* Numbered registration-process steps */
 .process-list { margin: 0; padding-left: 22px; }
@@ -325,7 +249,3 @@ form input:focus { border-color: #2563eb; box-shadow: 0 0 0 3px rgba(37, 99, 235
 .final-cta p { margin: 8px 0; color: #e0e7ff; font-size: 15px; }
 .final-cta .final-price { font-size: 32px; font-weight: 900; color: #fff; margin: 12px 0; }
 .final-cta .register-button { margin-top: 6px; }
-
-/* Link to the other masterclass, under the card */
-.course-switch { max-width: 1080px; margin: 14px auto 0; text-align: center; font-size: 15px; }
-.course-switch a { color: #1d4ed8; }

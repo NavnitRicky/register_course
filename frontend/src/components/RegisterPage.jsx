@@ -283,49 +283,8 @@ export default function RegisterPage({ course }) {
 
           {/* Right: poster, details, learnings, why join, process, CTA */}
           <section className="right">
-            {/* Poster — the organizer's image for the website course,
-                a CSS recreation for the horror course. */}
-            {course.posterType === 'image' ? (
-              <img className="poster-image" src={course.posterImage} alt={course.posterAlt} />
-            ) : (
-              <div
-                className={`poster poster-${course.poster.theme}`}
-                role="img"
-                aria-label={`${course.title} poster`}
-              >
-              <p className="poster-live">
-                <span className="live-dot">{course.poster.live}</span> {course.poster.badge}
-              </p>
-              <p className="poster-title">
-                {course.poster.titleLines.map((line, i) => (
-                  <span key={line}>
-                    {i === course.poster.highlightLine ? (
-                      <span className="poster-red">{line}</span>
-                    ) : (
-                      line
-                    )}
-                    {i < course.poster.titleLines.length - 1 && <br />}
-                  </span>
-                ))}
-              </p>
-              <p className="poster-sub">{course.poster.sub}</p>
-              <p className="poster-with">
-                WITH <b>{course.poster.withName}</b>
-                <span>{course.poster.withRole}</span>
-              </p>
-              <div className="poster-chips">
-                {course.poster.chips.map((chip) => (
-                  <span key={chip}>{chip}</span>
-                ))}
-              </div>
-              <div className="poster-foot">
-                {course.poster.foot.map((item) => (
-                  <span key={item}>{item}</span>
-                ))}
-                <span className="poster-cta">{course.poster.cta}</span>
-              </div>
-              </div>
-            )}
+            {/* Poster — the organizer's poster image. */}
+            <img className="poster-image" src={course.posterImage} alt={course.posterAlt} />
 
             {course.details.map((section) => (
               <div key={section.label}>
@@ -379,29 +338,10 @@ export default function RegisterPage({ course }) {
                 </button>
               </div>
             )}
-
-            {course.contact && (
-              <>
-                <h2>Contact Creator</h2>
-                <p className="contact">✉️ {course.contact.email}</p>
-                <p className="contact">📞 {course.contact.phone}</p>
-                <p className="policies">
-                  <span>Terms &amp; Conditions</span>
-                  <span>Privacy Policy</span>
-                  <span>Refund Policy</span>
-                </p>
-                <p className="footer-note">© The Creator Hub</p>
-              </>
-            )}
           </section>
         </div>
       </div>
 
-      {course.otherCourse && (
-        <p className="course-switch">
-          <a href={course.otherCourse.path}>{course.otherCourse.label}</a>
-        </p>
-      )}
     </main>
   );
 }

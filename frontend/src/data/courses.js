@@ -1,65 +1,12 @@
-// Course content for every masterclass on this site.
-// RegisterPage renders from this data, so adding a course means
-// adding one entry here (plus its backend price in
+// Course content for the masterclass on this site.
+// RegisterPage renders from this data (plus its backend price in
 // backend/src/services/registrationService.js).
 import posterWebsiteImage from './posterWebsiteImage.js';
 
 export const COURSES = {
-  'ai-horror-content-masterclass': {
-    id: 'ai-horror-content-masterclass',
-    path: '/',
-    title: 'THE COMPLETE AI HORROR CONTENT MASTERCLASS',
-    tagline: 'Register Now @ ₹21',
-    price: 21,
-    buttonText: 'Register Now at ₹21',
-    formLabels: { name: 'Name', email: 'Email', whatsapp: 'Whatsapp Number' },
-    organizer: 'Rohit Bamola',
-    organizerBio: 'AI Mentor | Founder of The Creator Hub | AI Tools Expert | Learn AI from Scratch',
-    organizerInitials: 'TCH',
-    // Poster is a CSS recreation (dark horror theme) — no image copied.
-    posterType: 'css',
-    poster: {
-      theme: 'horror',
-      live: '● LIVE',
-      badge: 'MASTERCLASS',
-      titleLines: ['THE COMPLETE', 'AI HORROR', 'CONTENT', 'MASTERCLASS'],
-      highlightLine: 1,
-      sub: 'Create AI Horror Videos & Build a Faceless Income Stream',
-      withName: 'ROHIT BAMOLA',
-      withRole: 'Founder of The Creator Hub',
-      chips: ['👻 AI Horror Stories', '🖼️ AI Image Generation', '🎬 AI Video Creation', '💰 Monetization Methods'],
-      foot: ['🔴 LIVE ON ZOOM', 'LIMITED SEATS'],
-      cta: 'REGISTER NOW AT ₹21 ONLY',
-    },
-    details: [
-      { label: 'Masterclass Timings:', lines: ['📅 06 December(Sunday)', '🕐 03 PM'] },
-    ],
-    learnHeading: "What you'll Learn in this Masterclass?",
-    learnItems: [
-      'Learn how to create AI Horror Stories from scratch.',
-      'Generate cinematic Horror Images using AI.',
-      'Convert AI Images into engaging Horror Videos.',
-      'Create realistic AI Voiceovers for Horror content.',
-      'Edit complete Horror Videos using AI tools.',
-      'Publish faceless Horror content on YouTube & Instagram.',
-      'Discover multiple monetization methods for Horror content.',
-      'Learn the complete AI Horror content workflow.',
-      'Build a faceless Horror content channel without showing your face.',
-      'Perfect for beginners — No camera, no actors, no editing experience required.',
-    ],
-    whyJoin: null,
-    processSteps: null,
-    finalCta: null,
-    contact: { email: 'support@thecreatorhub.team', phone: '7341183860' },
-    successNote: '06 December (Sunday), 03 PM',
-    otherCourse: {
-      path: '/website',
-      label: 'Also running: AI Website Development Masterclass — ₹29 →',
-    },
-  },
   'ai-website-development-masterclass': {
     id: 'ai-website-development-masterclass',
-    path: '/website',
+    path: '/',
     title: 'AI Website Development Masterclass',
     tagline: 'Build Professional Websites Using AI – No Coding Required!',
     price: 29,
@@ -70,22 +17,8 @@ export const COURSES = {
     organizerInitials: 'NK',
     // Poster is the organizer's poster image (supplied by the user),
     // embedded as a data URI — see posterWebsiteImage.js.
-    posterType: 'image',
     posterImage: posterWebsiteImage,
     posterAlt: 'AI Website Development Masterclass poster — Build Professional Websites Using AI, No Coding Required, Register Now at Just ₹29',
-    poster: {
-      theme: 'website',
-      live: '● LIVE',
-      badge: 'MASTERCLASS',
-      titleLines: ['AI WEBSITE', 'DEVELOPMENT', 'MASTERCLASS'],
-      highlightLine: 0,
-      sub: 'Build Professional Websites Using AI – No Coding Required!',
-      withName: 'NAVNEET KUMAR',
-      withRole: 'Founder – PadhaiXpress.in | B.Tech (CSE & IT), KL University | Startup Founder | Tech Creator | Youtuber',
-      chips: ['💻 Portfolio Website', '💼 Business Website', '🛒 E-commerce Website', '</> No Coding Required', '🤖 AI Tools & Workflows'],
-      foot: ['💻 LIVE ONLINE', '⏱️ 3 HOURS', '🎓 BEGINNER FRIENDLY'],
-      cta: 'REGISTER NOW AT JUST ₹29',
-    },
     details: [
       {
         label: 'Masterclass Details',
@@ -133,7 +66,6 @@ export const COURSES = {
       priceLine: 'ONLY ₹29',
       buttonText: 'REGISTER NOW!',
     },
-    contact: null,
     successNote: 'the live online masterclass (3 hours, beginner friendly)',
   },
 };

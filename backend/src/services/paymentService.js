@@ -1,4 +1,4 @@
-// Razorpay payments for the ₹21 masterclass registration.
+// Razorpay payments for the ₹29 masterclass registration.
 //
 // Only the backend ever sees the Key Secret. The frontend gets the
 // Key ID (publishable) from GET /api/payment/key and opens the
@@ -32,7 +32,7 @@ function requireRazorpay() {
 }
 
 // Create a Razorpay order for one registration. Amount is in paise
-// (₹21 = 2100, ₹29 = 2900) — taken from the registration's own course.
+// (₹29 = 2900) — taken from the registration's own course.
 async function createOrder(registration) {
   const razorpay = requireRazorpay();
   const course = COURSES[registration.courseId];

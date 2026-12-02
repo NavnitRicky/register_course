@@ -44,7 +44,7 @@ export async function listRegistrations() {
   return data.registrations;
 }
 
-// Razorpay payments — the ₹21 checkout.
+// Razorpay payments — the ₹29 checkout.
 // getPaymentKey returns the publishable Key ID (safe for the browser);
 // the Key Secret never leaves the backend.
 export async function getPaymentKey() {

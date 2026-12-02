@@ -9,12 +9,6 @@ const crypto = require('crypto');
 const DATA_FILE = path.join(__dirname, '..', '..', 'data', 'registrations.json');
 
 const COURSES = {
-  'ai-horror-content-masterclass': {
-    id: 'ai-horror-content-masterclass',
-    title: 'The Complete AI Horror Content Masterclass',
-    price: 21,
-    currency: 'INR',
-  },
   'ai-website-development-masterclass': {
     id: 'ai-website-development-masterclass',
     title: 'AI Website Development Masterclass',
@@ -22,7 +16,7 @@ const COURSES = {
     currency: 'INR',
   },
 };
-const DEFAULT_COURSE_ID = 'ai-horror-content-masterclass';
+const DEFAULT_COURSE_ID = 'ai-website-development-masterclass';
 
 async function readAll() {
   try {
