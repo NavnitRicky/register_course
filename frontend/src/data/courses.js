@@ -2,6 +2,8 @@
 // RegisterPage renders from this data, so adding a course means
 // adding one entry here (plus its backend price in
 // backend/src/services/registrationService.js).
+import posterWebsiteImage from './posterWebsiteImage.js';
+
 export const COURSES = {
   'ai-horror-content-masterclass': {
     id: 'ai-horror-content-masterclass',
@@ -15,6 +17,7 @@ export const COURSES = {
     organizerBio: 'AI Mentor | Founder of The Creator Hub | AI Tools Expert | Learn AI from Scratch',
     organizerInitials: 'TCH',
     // Poster is a CSS recreation (dark horror theme) — no image copied.
+    posterType: 'css',
     poster: {
       theme: 'horror',
       live: '● LIVE',
@@ -65,7 +68,11 @@ export const COURSES = {
     organizer: 'Navneet Kumar',
     organizerBio: 'Founder – PadhaiXpress.in | B.Tech (CSE & IT), KL University | Startup Founder | Tech Creator | Youtuber',
     organizerInitials: 'NK',
-    // Poster is a CSS recreation (purple theme, from the reference poster) — no image used.
+    // Poster is the organizer's poster image (supplied by the user),
+    // embedded as a data URI — see posterWebsiteImage.js.
+    posterType: 'image',
+    posterImage: posterWebsiteImage,
+    posterAlt: 'AI Website Development Masterclass poster — Build Professional Websites Using AI, No Coding Required, Register Now at Just ₹29',
     poster: {
       theme: 'website',
       live: '● LIVE',

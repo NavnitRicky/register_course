@@ -96,11 +96,10 @@ pushed to GitHub.
 
 ## Notes
 
-- Both posters on the pages are CSS recreations — the horror one (dark horror
-  theme, LIVE badge, title, feature chips) and the website one (purple theme,
-  title, Navneet Kumar, feature chips, ₹29 badge) — no image was copied from
-  the original pages. The website poster image the organizer sent was used
-  only as a reference for the content and is not embedded in the site.
+- The horror poster on the page is a CSS recreation (dark horror theme, LIVE
+  badge, title, feature chips) — no image was copied from the original page.
+  The website masterclass uses the organizer's poster image
+  (`frontend/public/poster-website.jpg`).
 - **Payment:** real ₹21 / ₹29 payments go through Razorpay Checkout (see above).
   Until Razorpay keys are added, the button saves the registration and the
   page says the creator will share the payment link on WhatsApp.

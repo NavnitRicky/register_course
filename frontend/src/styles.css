@@ -306,6 +306,9 @@ form input:focus { border-color: #2563eb; box-shadow: 0 0 0 3px rgba(37, 99, 235
   .poster-title { font-size: 26px; }
 }
 
+/* Website masterclass poster image (organizer's poster) */
+.poster-image { display: block; width: 100%; height: auto; border-radius: 12px; margin-bottom: 20px; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18); }
+
 /* Website masterclass poster theme (purple, from the reference poster) */
 .poster-website { background: linear-gradient(160deg, #1e1b4b 0%, #4c1d95 55%, #6d28d9 100%); border-color: #7c3aed; }
 .poster-website .poster-red { color: #fde047; }

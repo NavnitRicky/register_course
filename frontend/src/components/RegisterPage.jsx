@@ -283,12 +283,16 @@ export default function RegisterPage({ course }) {
 
           {/* Right: poster, details, learnings, why join, process, CTA */}
           <section className="right">
-            {/* Poster — a CSS recreation from the course data, no image used. */}
-            <div
-              className={`poster poster-${course.poster.theme}`}
-              role="img"
-              aria-label={`${course.title} poster`}
-            >
+            {/* Poster — the organizer's image for the website course,
+                a CSS recreation for the horror course. */}
+            {course.posterType === 'image' ? (
+              <img className="poster-image" src={course.posterImage} alt={course.posterAlt} />
+            ) : (
+              <div
+                className={`poster poster-${course.poster.theme}`}
+                role="img"
+                aria-label={`${course.title} poster`}
+              >
               <p className="poster-live">
                 <span className="live-dot">{course.poster.live}</span> {course.poster.badge}
               </p>
@@ -320,7 +324,8 @@ export default function RegisterPage({ course }) {
                 ))}
                 <span className="poster-cta">{course.poster.cta}</span>
               </div>
-            </div>
+              </div>
+            )}
 
             {course.details.map((section) => (
               <div key={section.label}>
