@@ -6,6 +6,15 @@ import {
   createPaymentOrder,
   verifyPayment,
 } from '../services/apiService.js';
+import '../landing.css';
+import Hero from './landing/Hero.jsx';
+import Highlights from './landing/Highlights.jsx';
+import LearnJourney from './landing/LearnJourney.jsx';
+import Showcase from './landing/Showcase.jsx';
+import WhyJoin from './landing/WhyJoin.jsx';
+import Faq from './landing/Faq.jsx';
+import FinalCta from './landing/FinalCta.jsx';
+import Reveal from './landing/Reveal.jsx';
 
 function isValidEmail(email) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
@@ -16,9 +25,10 @@ function isValidWhatsapp(number) {
   return /^[6-9]\d{9}$/.test(digits);
 }
 
-// One registration page for every masterclass — all content comes
-// from the course data (title, price, poster, learnings...), and the
-// form posts to the same REST API with the course id.
+// Premium landing page for the AI Website Development Masterclass.
+// The registration form, validation, Razorpay checkout and payment
+// states below are unchanged from the previous version — only the
+// layout around them is new. No navbar, header, footer or navigation.
 export default function RegisterPage({ course }) {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
@@ -79,7 +89,7 @@ export default function RegisterPage({ course }) {
           email: registration.email,
           contact: registration.whatsapp.replace('+', ''),
         },
-        theme: { color: '#1d4ed8' },
+        theme: { color: '#7c3aed' },
         handler: async (response) => {
           try {
             const updated = await verifyPayment({
@@ -148,7 +158,7 @@ export default function RegisterPage({ course }) {
   };
 
   return (
-    <main className="page">
+    <main className="landing">
       {!backendOnline && (
         <p className="offline-banner">
           Backend is offline — registrations will not save until it runs. In a terminal run{' '}
@@ -156,228 +166,213 @@ export default function RegisterPage({ course }) {
         </p>
       )}
 
-      <div className="card">
-        <div className="grid">
-          {/* Left: title, organizer, registration form */}
-          <section className="left">
-            <h1>{course.title}</h1>
-            <p className="price-line">
-              {course.tagline} <span aria-hidden="true">🚀</span>
-            </p>
+      <Hero course={course} />
+      <Highlights />
+      <LearnJourney />
+      <Showcase />
+      <WhyJoin />
 
-            <div className="mentor">
-              <div className="mentor-logo" aria-hidden="true">{course.organizerInitials}</div>
-              <div>
-                <p className="mentor-name">{course.organizer}</p>
-                <p className="mentor-bio">{course.organizerBio}</p>
-              </div>
-            </div>
+      {/* ---------- Registration ---------- */}
+      <section className="landing-section" id="register">
+        <div className="landing-container">
+          <div className="reg-grid">
+            <Reveal className="reg-info">
+              <span className="landing-eyebrow">✦ Registration</span>
+              <h2 className="landing-title">Save your seat for <span className="grad">just ₹{course.price}</span></h2>
+              <p className="landing-subtitle">
+                One 3-hour live online session. Beginner friendly. No coding required —
+                and you leave with a real website you built yourself.
+              </p>
 
-            {registered ? (
-              <div className="success" role="status">
-                {paymentState === 'paid' ? (
-                  <>
-                    <p className="success-title congrats-title">
-                      🎉 Congratulations! Your slot is booked!
-                    </p>
-                    <p>
-                      Thanks <b>{registered.name}</b> — your seat for{' '}
-                      {course.successNote} is confirmed.
-                    </p>
-                    <p className="paid-box">
-                      💳 Payment successful — ₹{course.price} paid.
-                      {paymentId && (
-                        <>
-                          {' '}
-                          Payment ID: <span className="mono">{paymentId}</span>
-                        </>
-                      )}
-                    </p>
-                    <p className="success-details">
-                      Confirmation will come to {registered.email}
-                      {registered.whatsappConsent
-                        ? <> and WhatsApp updates to {registered.whatsapp}</>
-                        : ' (email only — you opted out of WhatsApp updates)'}
-                      . Join the WhatsApp community for workshop updates.
-                    </p>
-                  </>
-                ) : (
-                  <>
-                    <p className="success-title">✅ You&apos;re registered!</p>
-                    <p>
-                      Thanks <b>{registered.name}</b> — your seat for {course.successNote}{' '}
-                      is booked.
-                    </p>
-                    <p className="success-details">
-                      Confirmation will come to {registered.email}
-                      {registered.whatsappConsent
-                        ? <> and WhatsApp updates to {registered.whatsapp}</>
-                        : ' (email only — you opted out of WhatsApp updates)'}
-                      .
-                    </p>
-                    {paymentState === 'opening' && (
-                      <p className="paid-box">Opening the secure payment checkout…</p>
-                    )}
-                    {paymentState === 'cancelled' && (
-                      <div className="cancel-box">
-                        <p>Payment not completed — your seat is reserved but not confirmed.</p>
-                        {submitError && <p className="submit-error">{submitError}</p>}
-                        <button
-                          type="button"
-                          className="register-button"
-                          onClick={() => startPayment(registered)}
-                        >
-                          Pay ₹{course.price} now
-                        </button>
-                      </div>
-                    )}
-                    {paymentState === 'unavailable' && (
-                      <p className="success-details">
-                        Payment checkout is not set up yet — the organizer will share the ₹
-                        {course.price} payment link on your WhatsApp.
-                      </p>
-                    )}
-                  </>
-                )}
-                <button type="button" className="link-button" onClick={resetForm}>
-                  Register another person
-                </button>
-              </div>
-            ) : (
-              <form onSubmit={handleSubmit} noValidate>
-                <label htmlFor="name">
-                  {course.formLabels.name} <span className="required">*</span>
-                </label>
-                <input
-                  id="name"
-                  type="text"
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  autoComplete="name"
-                />
-                {errors.name && <p className="field-error">{errors.name}</p>}
-
-                <label htmlFor="email">
-                  {course.formLabels.email} <span className="required">*</span>
-                </label>
-                <input
-                  id="email"
-                  type="email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  autoComplete="email"
-                />
-                {errors.email && <p className="field-error">{errors.email}</p>}
-
-                <label htmlFor="whatsapp">
-                  {course.formLabels.whatsapp} <span className="required">*</span>
-                </label>
-                <div className="phone-input">
-                  <span className="phone-prefix" aria-hidden="true">🇮🇳 +91</span>
-                  <input
-                    id="whatsapp"
-                    type="tel"
-                    value={whatsapp}
-                    onChange={(e) => setWhatsapp(e.target.value)}
-                    autoComplete="tel"
-                    placeholder="98765 43210"
-                  />
+              <div className="glass price-card">
+                <div className="big"><span>₹</span>{course.price}</div>
+                <div className="per">
+                  <b>Complete masterclass</b><br />
+                  3 hours · Live online · Beginner friendly
                 </div>
-                {errors.whatsapp && <p className="field-error">{errors.whatsapp}</p>}
-                <p className="whatsapp-note">
-                  You will get updates on your <span className="whatsapp-word">🟢 WhatsApp</span>
-                </p>
-                <label className="consent-label">
-                  <input
-                    type="checkbox"
-                    checked={whatsappConsent}
-                    onChange={(e) => setWhatsappConsent(e.target.checked)}
-                  />
-                  Send me registration, payment and masterclass updates on WhatsApp
-                </label>
+              </div>
 
-                {submitError && <p className="submit-error">{submitError}</p>}
-
-                <button type="submit" className="register-button" disabled={submitting}>
-                  {submitting ? 'Registering…' : course.buttonText}
-                </button>
-                <p className="pay-icons" aria-label="Accepted payment methods">
-                  <span>UPI</span>
-                  <span className="pay-visa">VISA</span>
-                  <span className="pay-mc">●●</span>
-                  <span>RuPay</span>
-                  <span>NetBanking</span>
-                </p>
-                <p className="pay-note">
-                  Secure payment through Razorpay. You will be taken to the secure Razorpay
-                  checkout to pay ₹{course.price} (UPI, cards, netbanking). Your registration is
-                  saved first, then the payment opens.
-                </p>
-              </form>
-            )}
-          </section>
-
-          {/* Right: poster, details, learnings, why join, process, CTA */}
-          <section className="right">
-            {/* Poster — the organizer's poster image. */}
-            <img className="poster-image" src={course.posterImage} alt={course.posterAlt} />
-
-            {course.details.map((section) => (
-              <div key={section.label}>
-                <h2>{section.label}</h2>
-                {section.lines.map((line) => (
-                  <p key={line} className="timing">{line}</p>
+              <ul className="reg-points">
+                {course.whyJoin.items.map((item) => (
+                  <li key={item}><span className="tick" aria-hidden="true">✓</span>{item}</li>
                 ))}
+              </ul>
+
+              <div className="mentor">
+                <div className="mentor-logo" aria-hidden="true">{course.organizerInitials}</div>
+                <div>
+                  <p className="mentor-name">{course.organizer}</p>
+                  <p className="mentor-bio">{course.organizerBio}</p>
+                </div>
               </div>
-            ))}
 
-            <h2>{course.learnHeading}</h2>
-            <ul className="learn-list">
-              {course.learnItems.map((item) => (
-                <li key={item}>✅ {item}</li>
-              ))}
-            </ul>
+              <img className="poster-image" src={course.posterImage} alt={course.posterAlt} />
 
-            {course.whyJoin && (
-              <>
-                <h2>{course.whyJoin.heading}</h2>
-                <ul className="learn-list">
-                  {course.whyJoin.items.map((item) => (
-                    <li key={item}>✅ {item}</li>
-                  ))}
-                </ul>
-              </>
-            )}
+              {course.processSteps && (
+                <div className="reg-process">
+                  <h3>{course.processSteps.heading}</h3>
+                  <ol className="process-list">
+                    {course.processSteps.items.map((item) => (
+                      <li key={item}>{item}</li>
+                    ))}
+                  </ol>
+                </div>
+              )}
+            </Reveal>
 
-            {course.processSteps && (
-              <>
-                <h2>{course.processSteps.heading}</h2>
-                <ol className="process-list">
-                  {course.processSteps.items.map((item) => (
-                    <li key={item}>{item}</li>
-                  ))}
-                </ol>
-              </>
-            )}
+            <Reveal delay={0.12} className="glass reg-card">
+              <h3>Register for the Masterclass</h3>
+              <p className="reg-sub">Fill in your details below. Your seat is confirmed once your ₹{course.price} payment succeeds.</p>
 
-            {course.finalCta && (
-              <div className="final-cta">
-                <h2>{course.finalCta.heading}</h2>
-                <p>{course.finalCta.text}</p>
-                <p className="final-price">{course.finalCta.priceLine}</p>
-                <button
-                  type="button"
-                  className="register-button"
-                  onClick={() => document.querySelector('.left form button[type="submit"]')?.scrollIntoView({ behavior: 'smooth', block: 'center' })}
-                >
-                  {course.finalCta.buttonText}
-                </button>
-              </div>
-            )}
-          </section>
+              {registered ? (
+                <div className="success" role="status">
+                  {paymentState === 'paid' ? (
+                    <>
+                      <p className="success-title congrats-title">
+                        🎉 Congratulations! Your slot is booked!
+                      </p>
+                      <p>
+                        Thanks <b>{registered.name}</b> — your seat for{' '}
+                        {course.successNote} is confirmed.
+                      </p>
+                      <p className="paid-box">
+                        💳 Payment successful — ₹{course.price} paid.
+                        {paymentId && (
+                          <>
+                            {' '}
+                            Payment ID: <span className="mono">{paymentId}</span>
+                          </>
+                        )}
+                      </p>
+                      <p className="success-details">
+                        Confirmation will come to {registered.email}
+                        {registered.whatsappConsent
+                          ? <> and WhatsApp updates to {registered.whatsapp}</>
+                          : ' (email only — you opted out of WhatsApp updates)'}
+                        . Join the WhatsApp community for workshop updates.
+                      </p>
+                    </>
+                  ) : (
+                    <>
+                      <p className="success-title">✅ You&apos;re registered!</p>
+                      <p>
+                        Thanks <b>{registered.name}</b> — your seat for {course.successNote}{' '}
+                        is booked.
+                      </p>
+                      <p className="success-details">
+                        Confirmation will come to {registered.email}
+                        {registered.whatsappConsent
+                          ? <> and WhatsApp updates to {registered.whatsapp}</>
+                          : ' (email only — you opted out of WhatsApp updates)'}
+                        .
+                      </p>
+                      {paymentState === 'opening' && (
+                        <p className="paid-box">Opening the secure payment checkout…</p>
+                      )}
+                      {paymentState === 'cancelled' && (
+                        <div className="cancel-box">
+                          <p>Payment not completed — your seat is reserved but not confirmed.</p>
+                          {submitError && <p className="submit-error">{submitError}</p>}
+                          <button
+                            type="button"
+                            className="register-button"
+                            onClick={() => startPayment(registered)}
+                          >
+                            Pay ₹{course.price} now
+                          </button>
+                        </div>
+                      )}
+                      {paymentState === 'unavailable' && (
+                        <p className="success-details">
+                          Payment checkout is not set up yet — the organizer will share the ₹
+                          {course.price} payment link on your WhatsApp.
+                        </p>
+                      )}
+                    </>
+                  )}
+                  <button type="button" className="link-button" onClick={resetForm}>
+                    Register another person
+                  </button>
+                </div>
+              ) : (
+                <form onSubmit={handleSubmit} noValidate>
+                  <label htmlFor="name">
+                    {course.formLabels.name} <span className="required">*</span>
+                  </label>
+                  <input
+                    id="name"
+                    type="text"
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    autoComplete="name"
+                  />
+                  {errors.name && <p className="field-error">{errors.name}</p>}
+
+                  <label htmlFor="email">
+                    {course.formLabels.email} <span className="required">*</span>
+                  </label>
+                  <input
+                    id="email"
+                    type="email"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    autoComplete="email"
+                  />
+                  {errors.email && <p className="field-error">{errors.email}</p>}
+
+                  <label htmlFor="whatsapp">
+                    {course.formLabels.whatsapp} <span className="required">*</span>
+                  </label>
+                  <div className="phone-input">
+                    <span className="phone-prefix" aria-hidden="true">🇮🇳 +91</span>
+                    <input
+                      id="whatsapp"
+                      type="tel"
+                      value={whatsapp}
+                      onChange={(e) => setWhatsapp(e.target.value)}
+                      autoComplete="tel"
+                      placeholder="98765 43210"
+                    />
+                  </div>
+                  {errors.whatsapp && <p className="field-error">{errors.whatsapp}</p>}
+                  <p className="whatsapp-note">
+                    You will get updates on your <span className="whatsapp-word">🟢 WhatsApp</span>
+                  </p>
+                  <label className="consent-label">
+                    <input
+                      type="checkbox"
+                      checked={whatsappConsent}
+                      onChange={(e) => setWhatsappConsent(e.target.checked)}
+                    />
+                    Send me registration, payment and masterclass updates on WhatsApp
+                  </label>
+
+                  {submitError && <p className="submit-error">{submitError}</p>}
+
+                  <button type="submit" className="register-button" disabled={submitting}>
+                    {submitting ? 'Registering…' : course.buttonText}
+                  </button>
+                  <p className="pay-icons" aria-label="Accepted payment methods">
+                    <span>UPI</span>
+                    <span className="pay-visa">VISA</span>
+                    <span className="pay-mc">●●</span>
+                    <span>RuPay</span>
+                    <span>NetBanking</span>
+                  </p>
+                  <p className="pay-note">
+                    Secure payment through Razorpay. You will be taken to the secure Razorpay
+                    checkout to pay ₹{course.price} (UPI, cards, netbanking). Your registration is
+                    saved first, then the payment opens.
+                  </p>
+                </form>
+              )}
+            </Reveal>
+          </div>
         </div>
-      </div>
+      </section>
 
+      <Faq />
+      <FinalCta course={course} />
     </main>
   );
 }
