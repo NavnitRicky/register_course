@@ -72,11 +72,37 @@ function duplicateError() {
   return err;
 }
 
+// Turn low-level MongoDB connection failures (SSL/TLS handshake, DNS,
+// server selection, auth) into a clear message. The raw driver errors are
+// OpenSSL/DNS text that means nothing to the person registering.
+function mapMongoError(err) {
+  if (err && err.status === 409) return err; // duplicate email — keep it
+  const msg = String((err && err.message) || '');
+  const code = String((err && err.code) || '');
+  const isConnectionError =
+    (err && typeof err.name === 'string' && err.name.startsWith('Mongo')) ||
+    /ssl|tls|server selection|timed out|querySrv|srv|ENOTFOUND|ECONNREFUSED|ECONNRESET|EREFUSED|EAI_AGAIN|ETIMEDOUT|EHOSTUNREACH|EPIPE|auth/i.test(msg) ||
+    /EREFUSED|ENOTFOUND|ECONNREFUSED|ETIMEDOUT|EAI_AGAIN/i.test(code);
+  if (isConnectionError) {
+    console.error('MongoDB connection error:', msg);
+    const friendly = new Error(
+      'Could not reach the database. Check that MONGODB_URI is correct in the backend .env (locally) or Vercel environment variables (live site), that the cluster is running, and that Network Access allows 0.0.0.0/0 — then restart / redeploy.'
+    );
+    friendly.status = 503;
+    return friendly;
+  }
+  return err;
+}
+
 async function listRegistrations() {
   if (isMongoConfigured()) {
-    const collection = await getRegistrationsCollection();
-    const docs = await collection.find({}).sort({ createdAt: -1 }).toArray();
-    return docs.map(toPublic);
+    try {
+      const collection = await getRegistrationsCollection();
+      const docs = await collection.find({}).sort({ createdAt: -1 }).toArray();
+      return docs.map(toPublic);
+    } catch (err) {
+      throw mapMongoError(err);
+    }
   }
   const all = await readAll();
   return [...all].sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
@@ -112,20 +138,20 @@ async function createRegistration({ name, email, whatsapp, courseId }) {
   };
 
   if (isMongoConfigured()) {
-    const collection = await getRegistrationsCollection();
-    // App-level check first, so a duplicate is rejected with the friendly
-    // 409 even if the unique index has not been built yet; the index is
-    // the backstop for the race where two requests arrive at once.
-    const existing = await collection.findOne({ email: cleanEmail, courseId: course.id });
-    if (existing) throw duplicateError();
     try {
+      const collection = await getRegistrationsCollection();
+      // App-level check first, so a duplicate is rejected with the friendly
+      // 409 even if the unique index has not been built yet; the index is
+      // the backstop for the race where two requests arrive at once.
+      const existing = await collection.findOne({ email: cleanEmail, courseId: course.id });
+      if (existing) throw duplicateError();
       await collection.insertOne(registration);
+      return registration;
     } catch (err) {
       // 11000 = unique index hit (same email + course already stored).
       if (err && err.code === 11000) throw duplicateError();
-      throw err;
+      throw mapMongoError(err);
     }
-    return registration;
   }
 
   const all = await readAll();
@@ -141,19 +167,23 @@ async function createRegistration({ name, email, whatsapp, courseId }) {
 // Returns the updated registration, or null when the id is unknown.
 async function updatePaymentStatus(id, paymentStatus, paymentId) {
   if (isMongoConfigured()) {
-    const collection = await getRegistrationsCollection();
-    const result = await collection.findOneAndUpdate(
-      { id },
-      {
-        $set: {
-          paymentStatus,
-          paymentId: paymentId || null,
-          updatedAt: new Date().toISOString(),
+    try {
+      const collection = await getRegistrationsCollection();
+      const result = await collection.findOneAndUpdate(
+        { id },
+        {
+          $set: {
+            paymentStatus,
+            paymentId: paymentId || null,
+            updatedAt: new Date().toISOString(),
+          },
         },
-      },
-      { returnDocument: 'after' }
-    );
-    return result ? toPublic(result) : null;
+        { returnDocument: 'after' }
+      );
+      return result ? toPublic(result) : null;
+    } catch (err) {
+      throw mapMongoError(err);
+    }
   }
   const all = await readAll();
   const registration = all.find((r) => r.id === id);
