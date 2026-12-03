@@ -23,6 +23,8 @@ export default function RegisterPage({ course }) {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [whatsapp, setWhatsapp] = useState('');
+  // WhatsApp notification consent — checked by default; uncheck to opt out.
+  const [whatsappConsent, setWhatsappConsent] = useState(true);
   const [errors, setErrors] = useState({});
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState('');
@@ -123,6 +125,7 @@ export default function RegisterPage({ course }) {
         email: email.trim(),
         whatsapp,
         courseId: course.id,
+        whatsappConsent,
       });
       setRegistered(saved);
       // Registration saved — now take the payment via Razorpay.
@@ -141,6 +144,7 @@ export default function RegisterPage({ course }) {
     setName('');
     setEmail('');
     setWhatsapp('');
+    setWhatsappConsent(true);
   };
 
   return (
@@ -190,8 +194,11 @@ export default function RegisterPage({ course }) {
                       )}
                     </p>
                     <p className="success-details">
-                      Confirmation will come to {registered.email} and WhatsApp updates to{' '}
-                      {registered.whatsapp}. Join the WhatsApp community for workshop updates.
+                      Confirmation will come to {registered.email}
+                      {registered.whatsappConsent
+                        ? <> and WhatsApp updates to {registered.whatsapp}</>
+                        : ' (email only — you opted out of WhatsApp updates)'}
+                      . Join the WhatsApp community for workshop updates.
                     </p>
                   </>
                 ) : (
@@ -202,8 +209,11 @@ export default function RegisterPage({ course }) {
                       is booked.
                     </p>
                     <p className="success-details">
-                      Confirmation will come to {registered.email} and WhatsApp updates to{' '}
-                      {registered.whatsapp}.
+                      Confirmation will come to {registered.email}
+                      {registered.whatsappConsent
+                        ? <> and WhatsApp updates to {registered.whatsapp}</>
+                        : ' (email only — you opted out of WhatsApp updates)'}
+                      .
                     </p>
                     {paymentState === 'opening' && (
                       <p className="paid-box">Opening the secure payment checkout…</p>
@@ -277,6 +287,14 @@ export default function RegisterPage({ course }) {
                 <p className="whatsapp-note">
                   You will get updates on your <span className="whatsapp-word">🟢 WhatsApp</span>
                 </p>
+                <label className="consent-label">
+                  <input
+                    type="checkbox"
+                    checked={whatsappConsent}
+                    onChange={(e) => setWhatsappConsent(e.target.checked)}
+                  />
+                  Send me registration, payment and masterclass updates on WhatsApp
+                </label>
 
                 {submitError && <p className="submit-error">{submitError}</p>}
 

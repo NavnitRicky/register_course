@@ -231,6 +231,46 @@ form input:focus { border-color: #2563eb; box-shadow: 0 0 0 3px rgba(37, 99, 235
 .admin-table th, .admin-table td { padding: 10px 8px; border-bottom: 1px solid #e5e7eb; text-align: left; }
 .admin-table th { color: #6b7280; font-size: 12px; text-transform: uppercase; }
 
+/* Admin dashboard stat cards */
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+  gap: 10px;
+  margin: 12px 0 4px;
+}
+.stat-card {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 10px 6px;
+  text-align: center;
+}
+.stat-value {
+  font-size: 1.4rem;
+  font-weight: 700;
+}
+.stat-label {
+  font-size: 0.8rem;
+  color: #64748b;
+}
+
+/* WhatsApp consent checkbox on the registration form */
+.consent-label {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 10px 0 4px;
+  font-size: 0.9rem;
+  color: #374151;
+  cursor: pointer;
+}
+.consent-label input[type="checkbox"] {
+  margin-top: 3px;
+  width: 16px;
+  height: 16px;
+  accent-color: #16a34a;
+}
+
 @media (max-width: 760px) {
   .grid { grid-template-columns: 1fr; }
   .right { border-left: none; border-top: 1px solid #e5e7eb; }

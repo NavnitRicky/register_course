@@ -1,5 +1,6 @@
 const { isRazorpayConfigured, KEY_ID, createOrder, verifySignature } = require('../services/paymentService');
 const registrationService = require('../services/registrationService');
+const whatsappService = require('../services/whatsappService');
 
 // GET /api/payment/key — the Key ID is publishable; the frontend needs
 // it to open Razorpay Checkout. The secret never leaves the server.
@@ -20,8 +21,7 @@ async function createPaymentOrder(req, res, next) {
       err.status = 400;
       throw err;
     }
-    const all = await registrationService.listRegistrations();
-    const registration = all.find((r) => r.id === registrationId);
+    const registration = await registrationService.getRegistrationById(registrationId);
     if (!registration) {
       const err = new Error('Registration not found.');
       err.status = 404;
@@ -33,6 +33,8 @@ async function createPaymentOrder(req, res, next) {
       throw err;
     }
     const order = await createOrder(registration);
+    // The webhook later finds this registration through the order id.
+    await registrationService.setRazorpayOrderId(registration.id, order.orderId).catch(() => {});
     res.json({ success: true, ...order });
   } catch (err) {
     next(err);
@@ -50,11 +52,24 @@ async function verifyPayment(req, res, next) {
       err.status = 400;
       throw err;
     }
+    const before = await registrationService.getRegistrationById(registrationId);
+    if (!before) {
+      const err = new Error('Registration not found.');
+      err.status = 404;
+      throw err;
+    }
+    const wasPaid = before.paymentStatus === 'paid';
     const updated = await registrationService.updatePaymentStatus(registrationId, 'paid', razorpay_payment_id);
     if (!updated) {
       const err = new Error('Registration not found.');
       err.status = 404;
       throw err;
+    }
+    // Template 2 — registration confirmed. Only on the real transition
+    // to paid, so a duplicate verify never sends the message twice.
+    // Awaited, but never fatal to the payment response.
+    if (!wasPaid) {
+      await whatsappService.sendPaymentConfirmed(updated).catch(() => {});
     }
     res.json({ success: true, registration: updated });
   } catch (err) {

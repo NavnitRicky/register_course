@@ -33,22 +33,21 @@ export async function checkBackendHealth() {
 }
 
 // POST /api/register — the registration form calls this REST endpoint.
-export async function registerStudent({ name, email, whatsapp, courseId }) {
+export async function registerStudent({ name, email, whatsapp, courseId, whatsappConsent }) {
   const data = await apiFetch(`${API_URL}/api/register`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ name, email, whatsapp, courseId }),
+    body: JSON.stringify({ name, email, whatsapp, courseId, whatsappConsent }),
   });
   return data.registration;
 }
 
-// GET /api/registrations — admin page list. Password-protected: the
-// backend checks the x-admin-password header (see requireAdmin).
+// GET /api/registrations — admin page list.
 export async function listRegistrations(password) {
   const data = await apiFetch(`${API_URL}/api/registrations`, {
     headers: password ? { 'x-admin-password': password } : {},
   });
-  return data.registrations;
+  return data; // { registrations, stats, count }
 }
 
 // Razorpay payments — the ₹29 checkout.

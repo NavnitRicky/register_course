@@ -10,6 +10,7 @@ const SESSION_KEY = 'adminPassword';
 
 export default function AdminPage() {
   const [registrations, setRegistrations] = useState([]);
+  const [stats, setStats] = useState(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [authed, setAuthed] = useState(false);
@@ -19,8 +20,9 @@ export default function AdminPage() {
     setLoading(true);
     setError('');
     try {
-      const list = await listRegistrations(pw);
-      setRegistrations(list);
+      const data = await listRegistrations(pw);
+      setRegistrations(data.registrations || []);
+      setStats(data.stats || null);
       sessionStorage.setItem(SESSION_KEY, pw);
       setAuthed(true);
     } catch (err) {
@@ -52,8 +54,28 @@ export default function AdminPage() {
     sessionStorage.removeItem(SESSION_KEY);
     setPassword('');
     setRegistrations([]);
+    setStats(null);
     setAuthed(false);
     setError('');
+  }
+
+  // Short WhatsApp summary for one registration, from its
+  // whatsappMessageStatus record (e.g. "✅ Confirmed · ✅ 24h reminder").
+  function whatsappSummary(r) {
+    if (r.whatsappConsent !== true) return 'Opted out';
+    const status = r.whatsappMessageStatus || {};
+    const labels = {
+      paymentPending: 'Pending msg',
+      paymentConfirmed: 'Confirmed',
+      paymentFailed: 'Failed notice',
+      reminder24h: '24h reminder',
+      reminder1h: '1h reminder',
+      refund: 'Refund notice',
+    };
+    const parts = Object.entries(labels)
+      .filter(([key]) => status[key])
+      .map(([key, label]) => `${status[key].status === 'sent' ? '✅' : '❌'} ${label}`);
+    return parts.length ? parts.join(' · ') : '—';
   }
 
   if (!authed) {
@@ -95,6 +117,16 @@ export default function AdminPage() {
         <p className="admin-sub">
           {loading ? 'Loading…' : `${registrations.length} registration${registrations.length === 1 ? '' : 's'} saved via the REST API.`}
         </p>
+        {stats && (
+          <div className="stats-grid">
+            <div className="stat-card"><div className="stat-value">{stats.total}</div><div className="stat-label">Total registrations</div></div>
+            <div className="stat-card"><div className="stat-value">{stats.pending}</div><div className="stat-label">Pending payments</div></div>
+            <div className="stat-card"><div className="stat-value">{stats.paid}</div><div className="stat-label">Successful payments</div></div>
+            <div className="stat-card"><div className="stat-value">{stats.failed}</div><div className="stat-label">Failed payments</div></div>
+            <div className="stat-card"><div className="stat-value">{stats.whatsappSent}</div><div className="stat-label">WhatsApp messages sent</div></div>
+            <div className="stat-card"><div className="stat-value">{stats.whatsappFailed}</div><div className="stat-label">WhatsApp messages failed</div></div>
+          </div>
+        )}
         {error && <p className="submit-error">{error}</p>}
         {!loading && !error && registrations.length === 0 && (
           <p>No registrations yet. Submit the form on the home page first.</p>
@@ -108,6 +140,7 @@ export default function AdminPage() {
                 <th>Email</th>
                 <th>WhatsApp</th>
                 <th>Payment</th>
+                <th>WhatsApp msgs</th>
                 <th>Registered</th>
               </tr>
             </thead>
@@ -118,7 +151,8 @@ export default function AdminPage() {
                   <td>{r.courseTitle || r.courseId}</td>
                   <td>{r.email}</td>
                   <td>{r.whatsapp}</td>
-                  <td>{r.paymentStatus === 'paid' ? `✅ Paid${r.paymentId ? ` (${r.paymentId})` : ''}` : 'Pending'}</td>
+                  <td>{r.paymentStatus === 'paid' ? `✅ Paid${r.paymentId ? ` (${r.paymentId})` : ''}` : r.paymentStatus === 'failed' ? '❌ Failed' : r.paymentStatus === 'refunded' ? '↩️ Refunded' : 'Pending'}</td>
+                  <td>{whatsappSummary(r)}</td>
                   <td>{new Date(r.createdAt).toLocaleString('en-IN')}</td>
                 </tr>
               ))}

@@ -39,16 +39,24 @@ function getClient() {
 // without the index — a swallowed failure here once let duplicate
 // registrations through in testing.
 async function getRegistrationsCollection() {
-  const client = await getClient();
-  const collection = client.db(DB_NAME).collection('registrations');
-  if (!indexReady) {
-    try {
-      await collection.createIndex({ email: 1, courseId: 1 }, { unique: true });
-      indexReady = true;
-    } catch (err) {
-      console.warn('MongoDB: could not create registrations unique index, will retry on next call:', err.message);
+  return getCollection('registrations', async (collection) => {
+    if (!indexReady) {
+      try {
+        await collection.createIndex({ email: 1, courseId: 1 }, { unique: true });
+        indexReady = true;
+      } catch (err) {
+        console.warn('MongoDB: could not create registrations unique index, will retry on next call:', err.message);
+      }
     }
-  }
+  });
+}
+
+// Shared collection accessor for other stores (e.g. the WhatsApp log).
+// ensureIndex, when given, runs once per process before first use.
+async function getCollection(name, ensureIndex) {
+  const client = await getClient();
+  const collection = client.db(DB_NAME).collection(name);
+  if (ensureIndex) await ensureIndex(collection);
   return collection;
 }
 
@@ -60,4 +68,4 @@ function toPublic(doc) {
   return rest;
 }
 
-module.exports = { isMongoConfigured, getRegistrationsCollection, toPublic };
+module.exports = { isMongoConfigured, getRegistrationsCollection, getCollection, toPublic };

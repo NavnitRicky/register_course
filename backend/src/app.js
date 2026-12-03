@@ -7,11 +7,23 @@ const express = require('express');
 const cors = require('cors');
 const registrationRoutes = require('./routes/registrationRoutes');
 const paymentRoutes = require('./routes/paymentRoutes');
+const reminderRoutes = require('./routes/reminderRoutes');
+const webhookController = require('./controllers/webhookController');
 const { COURSES } = require('./services/registrationService');
 
 const app = express();
 
 app.use(cors());
+
+// Razorpay webhook — mounted BEFORE express.json() because the webhook
+// signature is computed over the RAW request body. express.raw() keeps
+// the body as a Buffer for verification (see webhookController).
+app.post(
+  '/api/payment/webhook',
+  express.raw({ type: 'application/json' }),
+  webhookController.handleWebhook
+);
+
 app.use(express.json());
 
 app.get('/', (req, res) => res.send('register_course backend is running!'));
@@ -27,6 +39,7 @@ app.get('/api/course/:id', (req, res) => {
 
 app.use('/api', registrationRoutes);
 app.use('/api', paymentRoutes);
+app.use('/api', reminderRoutes);
 
 // Error handler — validation errors (400 / 409) come back as JSON
 // with a readable message; anything else is a 500.

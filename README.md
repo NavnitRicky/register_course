@@ -134,6 +134,106 @@ registrations in `backend/data/registrations.json`, copy them into MongoDB
 once with `MONGODB_URI='...' node backend/scripts/migrate-json-to-mongo.js`
 (it skips anything already stored, so running it twice is safe).
 
+## WhatsApp notifications (automated)
+
+Registration, payment and reminder messages go out over the WhatsApp
+Business Cloud API. Everything is built and wired in; **messages only
+start sending once you finish the Meta setup below**. Until then every
+attempt is logged as "skipped" and registration/payment keep working
+normally — nothing is faked.
+
+### How it works
+
+| Trigger | Template | When |
+|---|---|---|
+| Registration saved | `registration_payment_pending` | Immediately, if the user consented |
+| Payment verified (checkout or webhook) | `registration_confirmed` | Only on the pending/failed → paid transition |
+| Razorpay reports a failed payment | `payment_failed` | Via webhook, once per failed payment |
+| 24h / 1h before the class | `masterclass_reminder` | Scheduler, paid + consented users only |
+| Refund confirmed | `payment_refunded` | Via webhook |
+
+- **Consent:** the form has a WhatsApp updates checkbox (checked by
+  default). No consent = no messages, ever.
+- **No duplicates:** every message is claimed once per
+  (registration, template, payment/event id) — a re-delivered webhook
+  or a double verify cannot send twice.
+- **Retries:** a failed send is retried once for network/5xx errors,
+  then logged as failed with the error (see the admin stats).
+- **Logs:** every attempt is stored in MongoDB (`whatsapp_messages`
+  collection) or `backend/data/whatsapp_messages.json` when MongoDB is
+  not configured. Each registration also carries `whatsappMessageStatus`.
+
+### 1. Meta / WhatsApp Business setup
+
+1. Go to https://developers.facebook.com → **Create App** → choose
+   **Other** → **Business** → create it.
+2. In the app, **Add Product → WhatsApp** → **Set up**.
+3. **API Setup** gives you a test phone number and a temporary token.
+   For production you need a real number: **WhatsApp Manager →
+   Phone Numbers → Add phone number**, then verify it.
+4. **Permanent access token:** Meta → **Business Settings → Users →
+   System Users** → create one with the `whatsapp_business_messaging`
+   permission → **Generate New Token** → copy it as
+   `WHATSAPP_ACCESS_TOKEN`. (The token from API Setup expires in 24h.)
+5. Copy the **Phone Number ID** from API Setup as
+   `WHATSAPP_PHONE_NUMBER_ID`, and the **WhatsApp Business Account ID**
+   as `WHATSAPP_BUSINESS_ACCOUNT_ID`.
+6. **Create the message templates** in **WhatsApp Manager → Message
+   Templates** (category **Utility**, language **English**). The names
+   must match the env vars exactly. Copy the bodies below, keeping the
+   `{{1}}`, `{{2}}` … placeholders — the backend fills them in order.
+
+**`registration_payment_pending`** — parameters: 1 = name, 2 = payment link
+> Hello {{1}}! 👋 Thank you for registering for our AI Website Development Masterclass! 🚀 Your registration details have been successfully received. 📌 Registration Status: Payment Pending 💰 Masterclass Fee: ₹29 📚 Duration: 3 Hours. Your seat is not confirmed yet. Please complete your ₹29 payment using the link below to confirm your registration. 👉 {{2}} We're excited to see you! 😊 – Team AI Website Masterclass
+
+**`registration_confirmed`** — parameters: 1 = name, 2 = date, 3 = time, 4 = community link
+> 🎉 Congratulations {{1}}! Your payment was successful, and your registration for the AI Website Development Masterclass is CONFIRMED! 🚀 ✅ Payment Status: Successful 💰 Amount Paid: ₹29 📚 Duration: 3 Hours 📅 Date: {{2}} ⏰ Time: {{3}} 💻 Mode: Live Online. Join our WhatsApp community to receive workshop updates and joining instructions. 👉 {{4}} Get ready to build professional websites using AI without coding! See you in the masterclass! 🔥 – Team AI Website Masterclass
+
+**`payment_failed`** — parameters: 1 = name, 2 = payment retry link
+> Hi {{1}}! 👋 We noticed that your payment of ₹29 for the AI Website Development Masterclass was not completed successfully. Don't worry! Your registration details are still available. You can try completing your payment again using this link: 👉 {{2}} If the amount was deducted from your bank account, please don't make another payment immediately. Contact our support team for verification. We're here to help! 😊 – Team AI Website Masterclass
+
+**`masterclass_reminder`** — parameters: 1 = name, 2 = date, 3 = time, 4 = meeting link
+> ⏰ Hey {{1}}! Just a friendly reminder! Your AI Website Development Masterclass is approaching! 🚀 📅 Date: {{2}} ⏰ Time: {{3}} 💻 Mode: Live Online. Make sure you have: ✅ A laptop or computer ✅ Stable internet connection ✅ A notebook for important points. Joining Link: 👉 {{4}} Get ready to create your first professional website using AI! See you soon! 🎯 – Team AI Website Masterclass
+
+**`payment_refunded`** — parameters: 1 = name, 2 = amount
+> Hi {{1}}! 👋 Your payment of {{2}} for the AI Website Development Masterclass has been refunded. The amount will reach your original payment method in 5–7 business days. If you have any questions, contact our support team. – Team AI Website Masterclass
+
+Templates usually get approved in minutes to a few hours. Messages
+cannot send until their template shows **Approved**.
+
+7. Add all the `WHATSAPP_*` variables to `backend/.env` locally and to
+   **Vercel → Settings → Environment Variables** (Production), then
+   restart / redeploy. Also set `MASTERCLASS_DATE` (e.g. `2026-12-06`),
+   `MASTERCLASS_TIME` (e.g. `03:00 PM`), `WHATSAPP_COMMUNITY_LINK` and
+   `MASTERCLASS_MEETING_LINK`.
+
+### 2. Razorpay webhook setup
+
+1. Razorpay dashboard → **Settings → Webhooks** → **Add New Webhook**.
+2. **Webhook URL:** `https://registercourse.vercel.app/api/payment/webhook`
+3. **Secret:** generate one, save it as `RAZORPAY_WEBHOOK_SECRET` in
+   `backend/.env` and in Vercel (same value both places), then redeploy.
+4. **Events:** tick `payment.captured`, `payment.failed`,
+   `refund.created`, `refund.processed`.
+5. The backend verifies the `x-razorpay-signature` on every call and
+   only then updates MongoDB. Unverified calls are rejected with 401.
+
+### 3. Reminder scheduler setup
+
+Vercel's free plan cannot run an hourly cron, so use an external
+scheduler (free): https://cron-job.org
+
+1. Create a free account → **Create cronjob**.
+2. **URL:** `https://registercourse.vercel.app/api/reminders/run`
+3. **Schedule:** every 15 minutes.
+4. **Request method:** POST. **Headers:** add `x-cron-secret` =
+   your `CRON_SECRET` value (set the same value in Vercel env vars).
+5. The endpoint only sends when a reminder is due (24h / 1h before the
+   class), only to paid + consented users, and only once each.
+
+Locally you can run the same check with
+`node backend/scripts/send-reminders.js`.
+
 ## Deploy on Vercel
 
 The repo deploys as one Vercel project with two services (see `vercel.json`):

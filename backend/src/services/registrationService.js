@@ -108,7 +108,7 @@ async function listRegistrations() {
   return [...all].sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
 }
 
-async function createRegistration({ name, email, whatsapp, courseId }) {
+async function createRegistration({ name, email, whatsapp, courseId, whatsappConsent }) {
   const errors = validateRegistration({ name, email, whatsapp });
   const course = COURSES[courseId] || COURSES[DEFAULT_COURSE_ID];
   if (courseId && !COURSES[courseId]) {
@@ -129,6 +129,8 @@ async function createRegistration({ name, email, whatsapp, courseId }) {
     name: String(name).trim(),
     email: cleanEmail,
     whatsapp: `+91${cleanWhatsapp}`,
+    // WhatsApp Business API needs the number without "+" (e.g. 917667761697).
+    whatsappNumber: `91${cleanWhatsapp}`,
     amount: course.price,
     currency: course.currency,
     status: 'registered',
@@ -136,6 +138,17 @@ async function createRegistration({ name, email, whatsapp, courseId }) {
     paymentId: null,
     createdAt: now,
   };
+  // Fields the WhatsApp notification system needs (kept alongside the
+  // originals so existing code and the admin page keep working).
+  registration.registrationId = registration.id;
+  registration.razorpayOrderId = null;
+  registration.razorpayPaymentId = null;
+  // Explicit opt-in from the registration form checkbox. No consent
+  // means no WhatsApp messages, ever.
+  registration.whatsappConsent = whatsappConsent === true;
+  // Per-template delivery record, e.g. { paymentPending: { status: 'sent',
+  // messageId, sentAt } }. Updated by the WhatsApp service, never by hand.
+  registration.whatsappMessageStatus = {};
 
   if (isMongoConfigured()) {
     try {
@@ -166,18 +179,82 @@ async function createRegistration({ name, email, whatsapp, courseId }) {
 // Mark a registration paid after Razorpay signature verification.
 // Returns the updated registration, or null when the id is unknown.
 async function updatePaymentStatus(id, paymentStatus, paymentId) {
+  const fields = { paymentStatus, updatedAt: new Date().toISOString() };
+  if (paymentId) {
+    fields.paymentId = paymentId;
+    fields.razorpayPaymentId = paymentId;
+  }
+  return updateRegistrationFields(id, fields);
+}
+
+// Find one registration by its id (either `id` or `registrationId`).
+async function getRegistrationById(id) {
+  if (!id) return null;
+  if (isMongoConfigured()) {
+    const collection = await getRegistrationsCollection();
+    const doc = await collection.findOne({ $or: [{ id }, { registrationId: id }] });
+    return doc ? toPublic(doc) : null;
+  }
+  const all = await readAll();
+  return all.find((r) => r.id === id || r.registrationId === id) || null;
+}
+
+// Store the Razorpay order id on the registration when an order is
+// created — the webhook later finds the registration through it.
+async function setRazorpayOrderId(id, orderId) {
+  return updateRegistrationFields(id, {
+    razorpayOrderId: orderId,
+    updatedAt: new Date().toISOString(),
+  });
+}
+
+// Record one WhatsApp template's delivery outcome on the registration,
+// e.g. updateWhatsappStatus(id, 'paymentConfirmed', { status: 'sent',
+// messageId, sentAt }). Merges into whatsappMessageStatus, keeps the rest.
+async function updateWhatsappStatus(id, key, entry) {
+  const registration = await getRegistrationById(id);
+  if (!registration) return null;
+  const status = { ...(registration.whatsappMessageStatus || {}), [key]: entry };
+  return updateRegistrationFields(id, {
+    whatsappMessageStatus: status,
+    updatedAt: new Date().toISOString(),
+  });
+}
+
+// Find one registration by its Razorpay order id (used by the webhook).
+async function getRegistrationByOrderId(orderId) {
+  if (!orderId) return null;
+  if (isMongoConfigured()) {
+    const collection = await getRegistrationsCollection();
+    const doc = await collection.findOne({ razorpayOrderId: orderId });
+    return doc ? toPublic(doc) : null;
+  }
+  const all = await readAll();
+  return all.find((r) => r.razorpayOrderId === orderId) || null;
+}
+
+// Find one registration by its Razorpay payment id (used by refunds).
+async function getRegistrationByPaymentId(paymentId) {
+  if (!paymentId) return null;
+  if (isMongoConfigured()) {
+    const collection = await getRegistrationsCollection();
+    const doc = await collection.findOne({
+      $or: [{ razorpayPaymentId: paymentId }, { paymentId }],
+    });
+    return doc ? toPublic(doc) : null;
+  }
+  const all = await readAll();
+  return all.find((r) => r.razorpayPaymentId === paymentId || r.paymentId === paymentId) || null;
+}
+
+// Generic field update used by the helpers above.
+async function updateRegistrationFields(id, fields) {
   if (isMongoConfigured()) {
     try {
       const collection = await getRegistrationsCollection();
       const result = await collection.findOneAndUpdate(
-        { id },
-        {
-          $set: {
-            paymentStatus,
-            paymentId: paymentId || null,
-            updatedAt: new Date().toISOString(),
-          },
-        },
+        { $or: [{ id }, { registrationId: id }] },
+        { $set: fields },
         { returnDocument: 'after' }
       );
       return result ? toPublic(result) : null;
@@ -186,13 +263,21 @@ async function updatePaymentStatus(id, paymentStatus, paymentId) {
     }
   }
   const all = await readAll();
-  const registration = all.find((r) => r.id === id);
+  const registration = all.find((r) => r.id === id || r.registrationId === id);
   if (!registration) return null;
-  registration.paymentStatus = paymentStatus;
-  registration.paymentId = paymentId || registration.paymentId || null;
-  registration.updatedAt = new Date().toISOString();
+  Object.assign(registration, fields);
   await writeAll(all);
   return registration;
 }
 
-module.exports = { COURSES, DEFAULT_COURSE_ID, validateRegistration, listRegistrations, createRegistration, updatePaymentStatus };
+// Counts for the admin dashboard: total + per payment status.
+async function getPaymentStats() {
+  const all = await listRegistrations();
+  const stats = { total: all.length, pending: 0, paid: 0, failed: 0, refunded: 0 };
+  for (const r of all) {
+    if (stats[r.paymentStatus] !== undefined) stats[r.paymentStatus] += 1;
+  }
+  return stats;
+}
+
+module.exports = { COURSES, DEFAULT_COURSE_ID, validateRegistration, listRegistrations, createRegistration, updatePaymentStatus, getRegistrationById, getRegistrationByOrderId, getRegistrationByPaymentId, setRazorpayOrderId, updateWhatsappStatus, getPaymentStats };
