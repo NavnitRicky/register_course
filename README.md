@@ -4,7 +4,7 @@ A course registration page with a working REST API behind it. The form on the
 page (Full Name, Email Address, WhatsApp Number) posts to the backend, which
 validates and saves the registration.
 
-**AI Website Development Masterclass** by Navneet Kumar — Build Professional
+**AI Website Development Masterclass** by Navnit Kumar — Build Professional
 Websites Using AI, No Coding Required, 3 hours, live online, ₹29.
 
 ## Structure

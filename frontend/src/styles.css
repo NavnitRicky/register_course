@@ -291,3 +291,8 @@ form input:focus { border-color: #2563eb; box-shadow: 0 0 0 3px rgba(37, 99, 235
 .final-cta p { margin: 8px 0; color: #e0e7ff; font-size: 15px; }
 .final-cta .final-price { font-size: 32px; font-weight: 900; color: #fff; margin: 12px 0; }
 .final-cta .register-button { margin-top: 6px; }
+.community-qr { margin-top: 28px; padding: 20px; border: 1px solid #e2e8f0; border-radius: 12px; background: #f8fafc; text-align: center; }
+.community-qr h2 { margin: 0 0 12px; }
+.community-qr-image { width: 100%; max-width: 240px; border-radius: 12px; border: 1px solid #e2e8f0; display: block; margin: 0 auto 12px; }
+.community-qr p { margin: 8px 0; font-size: 15px; }
+.community-handle { font-weight: 700; }

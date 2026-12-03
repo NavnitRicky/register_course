@@ -2,6 +2,7 @@
 // RegisterPage renders from this data (plus its backend price in
 // backend/src/services/registrationService.js).
 import posterWebsiteImage from './posterWebsiteImage.js';
+import communityQrImage from './communityQrImage.js';
 
 export const COURSES = {
   'ai-website-development-masterclass': {
@@ -12,7 +13,7 @@ export const COURSES = {
     price: 29,
     buttonText: 'REGISTER NOW AT ₹29',
     formLabels: { name: 'Full Name', email: 'Email Address', whatsapp: 'WhatsApp Number' },
-    organizer: 'Navneet Kumar',
+    organizer: 'Navnit Kumar',
     organizerBio: 'Founder – PadhaiXpress.in | B.Tech (CSE & IT), KL University | Startup Founder | Tech Creator | Youtuber',
     organizerInitials: 'NK',
     // Poster is the organizer's poster image (supplied by the user),
@@ -65,6 +66,16 @@ export const COURSES = {
       text: "Don't wait! Start your website-building journey today.",
       priceLine: 'ONLY ₹29',
       buttonText: 'REGISTER NOW!',
+    },
+    // Community QR — Telegram @STUDENT_HELP_POINT_2022. The QR image
+    // is embedded as a data URI (see communityQrImage.js); the code
+    // was decoded and verified to open https://t.me/student_help_point_2022.
+    community: {
+      heading: 'Join Our Community',
+      text: 'Scan the QR code to join our Telegram community for workshop updates and doubt-clearing.',
+      handle: '@STUDENT_HELP_POINT_2022',
+      link: 'https://t.me/student_help_point_2022',
+      qrImage: communityQrImage,
     },
     successNote: 'the live online masterclass (3 hours, beginner friendly)',
   },

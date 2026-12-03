@@ -374,6 +374,21 @@ export default function RegisterPage({ course }) {
                 </button>
               </div>
             )}
+
+            {course.community && (
+              <div className="community-qr">
+                <h2>{course.community.heading}</h2>
+                <a href={course.community.link} target="_blank" rel="noreferrer">
+                  <img
+                    className="community-qr-image"
+                    src={course.community.qrImage}
+                    alt={`QR code to join the community on Telegram — ${course.community.handle}`}
+                  />
+                </a>
+                <p>{course.community.text}</p>
+                <p className="community-handle">{course.community.handle}</p>
+              </div>
+            )}
           </section>
         </div>
       </div>
